@@ -1,8 +1,8 @@
 window.FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyD9YnIAa3jqCyIrWg_Nofil_-9ANPNH7nU",
+  authDomain: "myobuddy-c932e.firebaseapp.com",
+  projectId: "myobuddy-c932e",
+  storageBucket: "myobuddy-c932e.firebasestorage.app",
+  messagingSenderId: "65495533627",
+  appId: "1:65495533627:web:2708e83176fd533ad6341e"
 };

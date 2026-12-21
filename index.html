@@ -107,7 +107,7 @@
       white-space: nowrap;
     }
 
-    .child-switcher-wrap {
+    .dropdown-wrap {
       position: relative;
     }
 
@@ -122,51 +122,70 @@
       font-size: 0.92rem;
       font-weight: 700;
       box-shadow: var(--shadow-sm);
-      transition: border-color 0.15s, transform 0.1s;
+      transition: border-color 0.15s;
     }
 
     .child-pill:hover {
       border-color: var(--primary);
     }
 
-    .child-dropdown {
+    .dropdown-menu {
       position: absolute;
       top: calc(100% + 8px);
       left: 0;
-      min-width: 230px;
+      min-width: 240px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: 16px;
       box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
-      padding: 6px;
+      padding: 8px;
       z-index: 60;
       display: none;
     }
 
-    .child-dropdown.open {
+    .dropdown-menu.align-right {
+      left: auto;
+      right: 0;
+      min-width: 260px;
+    }
+
+    .dropdown-menu.open {
       display: block;
     }
 
-    .child-option {
+    .dropdown-item {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 9px 10px;
+      padding: 10px 12px;
       border-radius: 10px;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.92rem;
       text-align: left;
+      color: var(--text);
     }
 
-    .child-option:hover {
-      background: var(--primary-soft);
-    }
-
-    .child-option.active {
+    .dropdown-item:hover {
       background: var(--primary-soft);
       color: var(--primary);
+    }
+
+    .dropdown-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .dropdown-row-static {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
     }
 
     .dropdown-divider {
@@ -203,20 +222,19 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .nav-btn {
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 7px 11px;
+      gap: 6px;
+      padding: 7px 12px;
       border-radius: 999px;
       background: var(--surface);
       border: 1.5px solid var(--border);
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       font-weight: 700;
       color: var(--text);
       box-shadow: var(--shadow-sm);
@@ -263,6 +281,29 @@
     .sync-dot.synced { background: var(--success); }
     .sync-dot.syncing { background: var(--warning); }
     .sync-dot.error { background: var(--danger); }
+
+    .rep-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rep-stepper button {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rep-stepper button:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
 
     /* ===== Main Workspace (Desktop / iPad Split) ===== */
     .main-wrap {
@@ -547,7 +588,7 @@
       padding: 24px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .mobile-back-row {
@@ -573,55 +614,25 @@
       border-radius: 999px;
     }
 
-    .rep-adjust-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .rep-adjust-pill button {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .rep-adjust-pill button:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
     .hero-visual {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 10px 0 4px;
-      gap: 10px;
+      padding: 4px 0;
+      gap: 8px;
     }
 
     .hero-emoji-ring {
-      width: 118px;
-      height: 118px;
-      border-radius: 30px;
+      width: 112px;
+      height: 112px;
+      border-radius: 28px;
       background: linear-gradient(145deg, #eef2ff 0%, #f8faff 100%);
       border: 2px solid #e0e7ff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 4.5rem;
+      font-size: 4.3rem;
       box-shadow: 0 10px 24px rgba(79, 70, 229, 0.1);
       transition: transform 0.25s;
     }
@@ -646,7 +657,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 13px;
     }
 
     .sound-split-row {
@@ -766,6 +777,53 @@
       color: var(--success);
     }
 
+    /* ===== Sentence Challenge Box (Shown after reps done) ===== */
+    .sentence-box {
+      display: none;
+      background: linear-gradient(135deg, #ecfdf5 0%, #eef2ff 100%);
+      border: 2px solid #6ee7b7;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: fade-slide 0.3s ease;
+    }
+
+    .sentence-box.visible {
+      display: flex;
+    }
+
+    @keyframes fade-slide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sentence-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #047857;
+      background: #d1fae5;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .sentence-text {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .sentence-text mark {
+      background: #c7d2fe;
+      color: #312e81;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
     /* ===== Read Aloud & Rep Controls ===== */
     .audio-row {
       display: flex;
@@ -853,7 +911,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       padding: 12px;
       background: var(--surface-soft);
       border-radius: 14px;
@@ -959,8 +1017,8 @@
       content: "";
       width: 68vw;
       max-width: 300px;
-      height: 44dvh;
-      max-height: 360px;
+      height: 40dvh;
+      max-height: 330px;
       border: 3px dashed rgba(255, 255, 255, 0.55);
       border-radius: 50%;
     }
@@ -1011,12 +1069,28 @@
       left: 0;
       right: 0;
       padding: 16px calc(16px + var(--safe-right)) calc(18px + var(--safe-bottom)) calc(16px + var(--safe-left));
-      background: linear-gradient(0deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.65) 75%, rgba(15, 23, 42, 0) 100%);
+      background: linear-gradient(0deg, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.72) 78%, rgba(15, 23, 42, 0) 100%);
       color: #fff;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       z-index: 5;
+    }
+
+    .hud-sentence-bar {
+      display: none;
+      background: rgba(16, 185, 129, 0.25);
+      border: 1.5px solid rgba(110, 231, 183, 0.7);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+      gap: 8px;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hud-sentence-bar.visible {
+      display: flex;
     }
 
     .hud-split-row {
@@ -1120,8 +1194,8 @@
       }
 
       .nav-btn {
-        padding: 6px 9px;
-        font-size: 0.8rem;
+        padding: 6px 10px;
+        font-size: 0.82rem;
       }
 
       .main-wrap {
@@ -1132,12 +1206,10 @@
         display: block;
       }
 
-      /* Hide desktop inline mirror camera on mobile; use full-screen overlay instead */
       .camera-card {
         display: none;
       }
 
-      /* Mobile view routing */
       body[data-mobile-view="list"] .practice-card {
         display: none;
       }
@@ -1368,9 +1440,25 @@
       flex-wrap: wrap;
     }
 
+    .sticker-pick-banner {
+      background: var(--warning-soft);
+      border: 1.5px solid rgba(245, 158, 11, 0.5);
+      color: #92400e;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-align: center;
+      display: none;
+    }
+
+    .sticker-pick-banner.visible {
+      display: block;
+    }
+
     .sticker-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
       gap: 10px;
     }
 
@@ -1386,6 +1474,7 @@
       gap: 3px;
       padding: 6px;
       text-align: center;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
     }
 
     .sticker-slot.unlocked {
@@ -1395,13 +1484,31 @@
       box-shadow: var(--shadow-sm);
     }
 
+    .sticker-slot.pickable {
+      cursor: pointer;
+      border-style: solid;
+      border-color: var(--warning);
+      background: linear-gradient(145deg, #fffbeb 0%, #ffffff 100%);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+    }
+
+    .sticker-slot.pickable:hover {
+      transform: scale(1.06);
+      border-color: var(--primary);
+    }
+
     .sticker-slot .s-emoji {
       font-size: 2.1rem;
       line-height: 1;
     }
 
     .sticker-slot.locked .s-emoji {
-      filter: grayscale(1) opacity(0.22);
+      filter: grayscale(1) opacity(0.25);
+    }
+
+    .sticker-slot.pickable .s-emoji {
+      filter: none;
+      opacity: 0.85;
     }
 
     .sticker-slot .s-name {
@@ -1578,9 +1685,6 @@
       .form-field.full {
         grid-column: span 1;
       }
-      .stats-row {
-        grid-template-columns: repeat(3, 1fr);
-      }
     }
   </style>
 </head>
@@ -1588,19 +1692,19 @@
   <canvas id="confettiCanvas"></canvas>
   <div id="cheerToast" class="cheer-toast"></div>
 
-  <!-- ===== Header ===== -->
+  <!-- ===== Header (Streamlined) ===== -->
   <header class="app-header">
     <div class="header-inner">
       <div class="header-left">
         <div class="brand">🗣️ SoundBuddy</div>
 
-        <div class="child-switcher-wrap">
+        <div class="dropdown-wrap">
           <button id="childPillBtn" class="child-pill" type="button" aria-haspopup="true">
             <span id="activeChildEmoji">🦄</span>
             <span id="activeChildName">Tali</span>
             <span>▼</span>
           </button>
-          <div id="childDropdown" class="child-dropdown"></div>
+          <div id="childDropdown" class="dropdown-menu"></div>
         </div>
 
         <div class="session-toggle" role="group" aria-label="Session">
@@ -1610,18 +1714,37 @@
       </div>
 
       <div class="header-actions">
-        <button id="btnPlan" class="nav-btn" type="button">🎯 Plan</button>
-        <button id="btnWords" class="nav-btn" type="button">⚙️ Words</button>
         <button id="btnStickers" class="nav-btn" type="button">
           🌟 Stickers
           <span id="stickerBadgeDot" class="badge-dot"></span>
         </button>
         <button id="btnProgress" class="nav-btn" type="button">📅 Progress</button>
-        <button id="btnVoice" class="nav-btn" type="button">🗣️ Voice</button>
-        <button id="btnSync" class="nav-btn" type="button">
-          <span id="headerSyncDot" class="sync-dot"></span>
-          ☁️ Sync
-        </button>
+
+        <div class="dropdown-wrap">
+          <button id="btnMainMenu" class="nav-btn" type="button" aria-haspopup="true">
+            <span id="headerSyncDot" class="sync-dot"></span>
+            ☰ Menu
+          </button>
+          <div id="mainMenuDropdown" class="dropdown-menu align-right">
+            <button id="menuPlan" class="dropdown-item" type="button"><span>🎯 Today's Plan</span><span>›</span></button>
+            <button id="menuWords" class="dropdown-item" type="button"><span>⚙️ Word Library</span><span>›</span></button>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-row-static">
+              <span>🔁 Reps per Word</span>
+              <div class="rep-stepper">
+                <button id="repGoalMinus" type="button" aria-label="Decrease reps">−</button>
+                <strong id="repGoalValue">3</strong>
+                <button id="repGoalPlus" type="button" aria-label="Increase reps">+</button>
+              </div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <button id="menuVoice" class="dropdown-item" type="button"><span>🗣️ Voice &amp; Sound</span><span>›</span></button>
+            <button id="menuSync" class="dropdown-item" type="button">
+              <span>☁️ Cloud Sync &amp; Backup</span>
+              <span id="menuSyncDot" class="sync-dot"></span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -1658,7 +1781,6 @@
           <div id="todayWordList" class="word-list"></div>
           <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
             <button id="quickPickFreshBtn" class="btn btn-outline btn-sm" type="button">🎲 Pick 5 Fresh!</button>
-            <button id="quickOpenPlanBtn" class="btn btn-soft btn-sm" type="button">🎯 Edit Today's Words</button>
           </div>
         </div>
       </section>
@@ -1672,13 +1794,7 @@
 
         <div class="practice-top">
           <span id="wordCounterPill" class="word-counter-pill">Word 1 of 5 • sn-</span>
-          <div class="rep-adjust-pill">
-            <span>Goal:</span>
-            <button id="repGoalMinus" type="button" aria-label="Decrease reps">−</button>
-            <strong id="repGoalValue">3</strong>
-            <button id="repGoalPlus" type="button" aria-label="Increase reps">+</button>
-            <span>reps</span>
-          </div>
+          <span id="wordDoneBadge" class="session-progress-pill done" style="display:none;">✓ Done!</span>
         </div>
 
         <div class="hero-visual">
@@ -1699,13 +1815,13 @@
               <div id="snakeFill" class="snake-fill"></div>
               <div id="snakeRunner" class="snake-runner">🐍</div>
             </div>
-            <div id="snakeStatusText" class="snake-status-text">Tap "Stretch the Snake" and hold sss...</div>
+            <div id="snakeStatusText" class="snake-status-text">Tap "Stretch &amp; Say" and hold sss...</div>
           </div>
         </div>
 
         <!-- Audio Buttons -->
         <div class="audio-row">
-          <button id="btnSpeakStretched" class="btn btn-soft" type="button">🔊 Hear Stretch ("sss... nail")</button>
+          <button id="btnSpeakStretched" class="btn btn-soft" type="button">🔊 Hear Stretch ("sssss...nail")</button>
           <button id="btnSpeakNormal" class="btn btn-outline" type="button">🗣️ Normal Word</button>
         </div>
 
@@ -1713,6 +1829,16 @@
         <div class="reps-box">
           <div id="repDotsRow" class="reps-dots"></div>
           <div id="repHelperText" style="font-size:0.84rem;font-weight:700;color:var(--text-muted);">0 of 3 tries completed</div>
+        </div>
+
+        <!-- Sentence Challenge (Unlocks after completing reps) -->
+        <div id="sentenceBox" class="sentence-box">
+          <span class="sentence-badge">📖 Bonus Sentence! Say it out loud:</span>
+          <p id="sentenceText" class="sentence-text">The slow <mark>snail</mark> is on a leaf.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button id="btnPlaySentence" class="btn btn-primary btn-sm" type="button">🔊 Play Sentence</button>
+            <button id="btnSentenceNext" class="btn btn-success btn-sm" type="button">✅ I Said It! Next →</button>
+          </div>
         </div>
 
         <!-- Primary Action Buttons -->
@@ -1761,6 +1887,11 @@
     </div>
 
     <div class="hud-bottom">
+      <div id="hudSentenceBar" class="hud-sentence-bar">
+        <div id="hudSentenceText" style="font-size:0.95rem;font-weight:800;">📖 The slow snail is on a leaf.</div>
+        <button id="hudPlaySentenceBtn" class="hud-btn success" style="padding:7px 14px;font-size:0.84rem;" type="button">🔊 Play Sentence</button>
+      </div>
+
       <div class="hud-split-row">
         <div id="hudSssPill" class="hud-sss-pill">🐍 sss...</div>
         <span style="font-weight:900;opacity:0.8;">+</span>
@@ -1841,6 +1972,10 @@
               <input id="cwEnding" class="form-input" type="text" placeholder="trawberry" required />
             </div>
             <div class="form-field full">
+              <label for="cwSentence">Simple Practice Sentence (optional)</label>
+              <input id="cwSentence" class="form-input" type="text" placeholder="I love eating a sweet strawberry." />
+            </div>
+            <div class="form-field full">
               <label for="cwEmoji">Emoji Visual</label>
               <div style="display:flex;gap:8px;align-items:center;">
                 <input id="cwEmoji" class="form-input" style="max-width:90px;text-align:center;font-size:1.2rem;" type="text" value="🍓" required />
@@ -1865,7 +2000,7 @@
     </div>
   </div>
 
-  <!-- ===== Modal: Weekly Sticker Book ===== -->
+  <!-- ===== Modal: Weekly Sticker Book (Child picks sticker!) ===== -->
   <div id="modalStickers" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1878,7 +2013,9 @@
             <div id="stickerStatsHeadline" style="font-weight:900;font-size:1.05rem;">0 / 30 Stickers Collected</div>
             <p class="muted-note" id="stickerSubNote">1st practice day each Mon–Sun week = 1 full sticker • Each extra day = ½ sticker (2 halves = 1 sticker)</p>
           </div>
-          <button id="btnClaimSticker" class="btn btn-success" type="button" style="display:none;">🎁 Claim New Sticker!</button>
+        </div>
+        <div id="stickerPickBanner" class="sticker-pick-banner">
+          🎁 You have a new sticker to pick! Tap any glowing sticker below to add it to your book!
         </div>
         <div id="stickerGrid" class="sticker-grid"></div>
       </div>
@@ -1955,7 +2092,7 @@
         </label>
 
         <div>
-          <button id="btnTestVoice" class="btn btn-soft btn-sm" type="button">🔊 Test Voice ("sss... snail")</button>
+          <button id="btnTestVoice" class="btn btn-soft btn-sm" type="button">🔊 Test Voice ("sssss...snail")</button>
         </div>
       </div>
       <div class="modal-footer">
@@ -2056,42 +2193,42 @@
 
       const BUILTIN_WORDS = [
         // sn-
-        { id: 'w_snail', word: 'snail', prefix: 'sss', ending: 'nail', emoji: '🐌', blend: 'sn-' },
-        { id: 'w_snake', word: 'snake', prefix: 'sss', ending: 'nake', emoji: '🐍', blend: 'sn-' },
-        { id: 'w_snow', word: 'snow', prefix: 'sss', ending: 'now', emoji: '❄️', blend: 'sn-' },
-        { id: 'w_snack', word: 'snack', prefix: 'sss', ending: 'nack', emoji: '🍎', blend: 'sn-' },
-        { id: 'w_sniff', word: 'sniff', prefix: 'sss', ending: 'niff', emoji: '👃', blend: 'sn-' },
-        { id: 'w_snap', word: 'snap', prefix: 'sss', ending: 'nap', emoji: '🫰', blend: 'sn-' },
+        { id: 'w_snail', word: 'snail', prefix: 'sss', ending: 'nail', emoji: '🐌', blend: 'sn-', sentence: 'The little snail is on a leaf.' },
+        { id: 'w_snake', word: 'snake', prefix: 'sss', ending: 'nake', emoji: '🐍', blend: 'sn-', sentence: 'The green snake likes to wiggle.' },
+        { id: 'w_snow', word: 'snow', prefix: 'sss', ending: 'now', emoji: '❄️', blend: 'sn-', sentence: 'The cold snow is white and soft.' },
+        { id: 'w_snack', word: 'snack', prefix: 'sss', ending: 'nack', emoji: '🍎', blend: 'sn-', sentence: 'I eat a yummy snack at lunch.' },
+        { id: 'w_sniff', word: 'sniff', prefix: 'sss', ending: 'niff', emoji: '👃', blend: 'sn-', sentence: 'The puppy likes to sniff the grass.' },
+        { id: 'w_snap', word: 'snap', prefix: 'sss', ending: 'nap', emoji: '🫰', blend: 'sn-', sentence: 'I can snap my fingers loud.' },
         // st-
-        { id: 'w_star', word: 'star', prefix: 'sss', ending: 'tar', emoji: '⭐', blend: 'st-' },
-        { id: 'w_stop', word: 'stop', prefix: 'sss', ending: 'top', emoji: '🛑', blend: 'st-' },
-        { id: 'w_stick', word: 'stick', prefix: 'sss', ending: 'tick', emoji: '🪵', blend: 'st-' },
-        { id: 'w_step', word: 'step', prefix: 'sss', ending: 'tep', emoji: '🪜', blend: 'st-' },
-        { id: 'w_storm', word: 'storm', prefix: 'sss', ending: 'torm', emoji: '⛈️', blend: 'st-' },
+        { id: 'w_star', word: 'star', prefix: 'sss', ending: 'tar', emoji: '⭐', blend: 'st-', sentence: 'Look at the bright star in the night.' },
+        { id: 'w_stop', word: 'stop', prefix: 'sss', ending: 'top', emoji: '🛑', blend: 'st-', sentence: 'The red sign says stop the car.' },
+        { id: 'w_stick', word: 'stick', prefix: 'sss', ending: 'tick', emoji: '🪵', blend: 'st-', sentence: 'The dog found a big brown stick.' },
+        { id: 'w_step', word: 'step', prefix: 'sss', ending: 'tep', emoji: '🪜', blend: 'st-', sentence: 'Take one big step up the stairs.' },
+        { id: 'w_storm', word: 'storm', prefix: 'sss', ending: 'torm', emoji: '⛈️', blend: 'st-', sentence: 'The big storm has rain and wind.' },
         // sp-
-        { id: 'w_spoon', word: 'spoon', prefix: 'sss', ending: 'poon', emoji: '🥄', blend: 'sp-' },
-        { id: 'w_spider', word: 'spider', prefix: 'sss', ending: 'pider', emoji: '🕷️', blend: 'sp-' },
-        { id: 'w_spot', word: 'spot', prefix: 'sss', ending: 'pot', emoji: '🐶', blend: 'sp-' },
-        { id: 'w_splash', word: 'splash', prefix: 'sss', ending: 'plash', emoji: '💦', blend: 'sp-' },
-        { id: 'w_spin', word: 'spin', prefix: 'sss', ending: 'pin', emoji: '🌀', blend: 'sp-' },
+        { id: 'w_spoon', word: 'spoon', prefix: 'sss', ending: 'poon', emoji: '🥄', blend: 'sp-', sentence: 'I eat my soup with a spoon.' },
+        { id: 'w_spider', word: 'spider', prefix: 'sss', ending: 'pider', emoji: '🕷️', blend: 'sp-', sentence: 'The tiny spider made a web.' },
+        { id: 'w_spot', word: 'spot', prefix: 'sss', ending: 'pot', emoji: '🐶', blend: 'sp-', sentence: 'The puppy has a black spot.' },
+        { id: 'w_splash', word: 'splash', prefix: 'sss', ending: 'plash', emoji: '💦', blend: 'sp-', sentence: 'I like to splash in the water.' },
+        { id: 'w_spin', word: 'spin', prefix: 'sss', ending: 'pin', emoji: '🌀', blend: 'sp-', sentence: 'Watch me spin around and around.' },
         // sl-
-        { id: 'w_slide', word: 'slide', prefix: 'sss', ending: 'lide', emoji: '🛝', blend: 'sl-' },
-        { id: 'w_sleep', word: 'sleep', prefix: 'sss', ending: 'leep', emoji: '😴', blend: 'sl-' },
-        { id: 'w_slow', word: 'slow', prefix: 'sss', ending: 'low', emoji: '🐢', blend: 'sl-' },
-        { id: 'w_sled', word: 'sled', prefix: 'sss', ending: 'led', emoji: '🛷', blend: 'sl-' },
+        { id: 'w_slide', word: 'slide', prefix: 'sss', ending: 'lide', emoji: '🛝', blend: 'sl-', sentence: 'I go fast down the slide.' },
+        { id: 'w_sleep', word: 'sleep', prefix: 'sss', ending: 'leep', emoji: '😴', blend: 'sl-', sentence: 'The cosy cat went to sleep.' },
+        { id: 'w_slow', word: 'slow', prefix: 'sss', ending: 'low', emoji: '🐢', blend: 'sl-', sentence: 'The turtle walks nice and slow.' },
+        { id: 'w_sled', word: 'sled', prefix: 'sss', ending: 'led', emoji: '🛷', blend: 'sl-', sentence: 'We ride the sled down the hill.' },
         // sw-
-        { id: 'w_swim', word: 'swim', prefix: 'sss', ending: 'wim', emoji: '🏊', blend: 'sw-' },
-        { id: 'w_swing', word: 'swing', prefix: 'sss', ending: 'wing', emoji: '🎡', blend: 'sw-' },
-        { id: 'w_sweet', word: 'sweet', prefix: 'sss', ending: 'weet', emoji: '🍬', blend: 'sw-' },
+        { id: 'w_swim', word: 'swim', prefix: 'sss', ending: 'wim', emoji: '🏊', blend: 'sw-', sentence: 'The fish can swim in the pool.' },
+        { id: 'w_swing', word: 'swing', prefix: 'sss', ending: 'wing', emoji: '🎡', blend: 'sw-', sentence: 'Push me high on the swing.' },
+        { id: 'w_sweet', word: 'sweet', prefix: 'sss', ending: 'weet', emoji: '🍬', blend: 'sw-', sentence: 'This ripe berry tastes so sweet.' },
         // sk-/sc-
-        { id: 'w_sky', word: 'sky', prefix: 'sss', ending: 'ky', emoji: '🌤️', blend: 'sk-/sc-' },
-        { id: 'w_scarf', word: 'scarf', prefix: 'sss', ending: 'carf', emoji: '🧣', blend: 'sk-/sc-' },
-        { id: 'w_skip', word: 'skip', prefix: 'sss', ending: 'kip', emoji: '🏃', blend: 'sk-/sc-' },
-        { id: 'w_scooter', word: 'scooter', prefix: 'sss', ending: 'cooter', emoji: '🛴', blend: 'sk-/sc-' },
+        { id: 'w_sky', word: 'sky', prefix: 'sss', ending: 'ky', emoji: '🌤️', blend: 'sk-/sc-', sentence: 'The fluffy clouds are in the sky.' },
+        { id: 'w_scarf', word: 'scarf', prefix: 'sss', ending: 'carf', emoji: '🧣', blend: 'sk-/sc-', sentence: 'My warm scarf is soft and cosy.' },
+        { id: 'w_skip', word: 'skip', prefix: 'sss', ending: 'kip', emoji: '🏃', blend: 'sk-/sc-', sentence: 'I can skip across the grass.' },
+        { id: 'w_scooter', word: 'scooter', prefix: 'sss', ending: 'cooter', emoji: '🛴', blend: 'sk-/sc-', sentence: 'I ride my scooter on the path.' },
         // sm-
-        { id: 'w_smile', word: 'smile', prefix: 'sss', ending: 'mile', emoji: '😊', blend: 'sm-' },
-        { id: 'w_small', word: 'small', prefix: 'sss', ending: 'mall', emoji: '🐭', blend: 'sm-' },
-        { id: 'w_smell', word: 'smell', prefix: 'sss', ending: 'mell', emoji: '🌸', blend: 'sm-' }
+        { id: 'w_smile', word: 'smile', prefix: 'sss', ending: 'mile', emoji: '😊', blend: 'sm-', sentence: 'Show me your big happy smile.' },
+        { id: 'w_small', word: 'small', prefix: 'sss', ending: 'mall', emoji: '🐭', blend: 'sm-', sentence: 'The little mouse is very small.' },
+        { id: 'w_smell', word: 'smell', prefix: 'sss', ending: 'mell', emoji: '🌸', blend: 'sm-', sentence: 'Stop and smell the pink flower.' }
       ];
 
       const STICKER_CATALOG = [
@@ -2153,7 +2290,7 @@
       function getMondayWeekKey(dateKey) {
         const [y, m, d] = dateKey.split('-').map(Number);
         const dt = new Date(y, m - 1, d);
-        const dow = dt.getDay(); // 0=Sun..6=Sat
+        const dow = dt.getDay();
         const diff = dow === 0 ? -6 : 1 - dow;
         dt.setDate(dt.getDate() + diff);
         return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
@@ -2176,7 +2313,7 @@
           dailyPlans: {
             [today]: defaultDaily
           },
-          completions: {}, // { 'YYYY-MM-DD': { morning: { words: { w_id: reps }, doneWords: [], sessionDone: bool }, evening: {...} } }
+          completions: {},
           claimedStickers: [],
           repsGoal: 3
         };
@@ -2200,7 +2337,7 @@
 
       // ===== App Runtime State =====
       let state = loadState();
-      let currentSession = defaultSessionForNow(); // 'morning' | 'evening'
+      let currentSession = defaultSessionForNow();
       let activeWordIndex = 0;
       let planFilterBlend = 'All';
       let wordsFilterBlend = 'All';
@@ -2219,7 +2356,7 @@
       let fbDb = null;
       let fbUser = null;
       let fbUnsubscribe = null;
-      let syncState = 'local'; // 'local' | 'signed_out' | 'syncing' | 'synced' | 'error'
+      let syncState = 'local';
       let syncSaveTimer = null;
 
       // Web Speech
@@ -2285,13 +2422,26 @@
         return getAllWordsForChild(child).find(w => w.id === wordId) || null;
       }
 
+      function getWordSentence(wordObj) {
+        if (wordObj && wordObj.sentence && wordObj.sentence.trim()) {
+          return wordObj.sentence.trim();
+        }
+        return `I can say ${wordObj.word} nice and clear!`;
+      }
+
+      function highlightWordInSentence(sentence, targetWord) {
+        const safeSentence = escapeHtml(sentence);
+        const safeTarget = escapeHtml(targetWord).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`\\b(${safeTarget})\\b`, 'i');
+        return safeSentence.replace(re, '<mark>$1</mark>');
+      }
+
       function getActivePoolWords(child) {
         const enabledSet = new Set(child.enabledWordIds || []);
         return getAllWordsForChild(child).filter(w => enabledSet.has(w.id));
       }
 
       function getConsecutiveDaysPicked(child, wordId, upToDateKey) {
-        // Count consecutive days ending yesterday (or today if already picked today)
         let count = 0;
         let checkKey = addDaysToKey(upToDateKey, -1);
         for (let i = 0; i < 14; i++) {
@@ -2313,7 +2463,6 @@
       function getTodayPlanIds(child) {
         const today = getTodayKey();
         if (!Array.isArray(child.dailyPlans[today]) || child.dailyPlans[today].length === 0) {
-          // Carry forward most recent plan or pick 5 fresh
           const existingDates = Object.keys(child.dailyPlans).sort();
           const lastDate = existingDates[existingDates.length - 1];
           const poolIds = new Set(getActivePoolWords(child).map(w => w.id));
@@ -2334,10 +2483,9 @@
         const today = getTodayKey();
         const pool = getActivePoolWords(child);
         if (pool.length === 0) {
-          showToast('Enable at least one word in ⚙️ Words first!');
+          showToast('Enable at least one word in ☰ Menu → Word Library first!');
           return;
         }
-        // Prefer words with < 3 consecutive days and mix blends
         const scored = pool.map(w => {
           const consec = getConsecutiveDaysPicked(child, w.id, addDaysToKey(today, -1));
           return { w, consec, rand: Math.random() };
@@ -2351,7 +2499,6 @@
 
         const picked = [];
         const usedBlends = new Set();
-        // First pass: variety of blends
         for (const item of scored) {
           if (picked.length >= 5) break;
           if (!usedBlends.has(item.w.blend)) {
@@ -2359,7 +2506,6 @@
             usedBlends.add(item.w.blend);
           }
         }
-        // Second pass: fill up to 5
         for (const item of scored) {
           if (picked.length >= 5) break;
           if (!picked.includes(item.w.id)) {
@@ -2401,8 +2547,6 @@
       }
 
       // ===== Weekly Sticker Book Math =====
-      // 1 full sticker (2 halves) on 1st practice day of each Mon-Sun week
-      // 0.5 sticker (1 half) on each extra practice day that week
       function computeStickerProgress(child) {
         const weekCounts = {};
         for (const dateKey of Object.keys(child.completions || {})) {
@@ -2453,8 +2597,10 @@
         };
       }
 
-      // ===== Web Audio SFX (Soft Tick / Chime) =====
+      // ===== Web Audio SFX & Natural "sssss..." Hiss Synthesizer =====
       let audioCtx = null;
+      let stretchSpeakTimer = null;
+
       function getAudioCtx() {
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
@@ -2493,6 +2639,47 @@
         playTone(659.25, 0.14, 'triangle', 0.09, 0.1);
         playTone(783.99, 0.18, 'triangle', 0.1, 0.2);
         playTone(1046.5, 0.3, 'triangle', 0.11, 0.3);
+      }
+
+      // Synthesizes a gentle, realistic /s/ fricative ("ssssss") so TTS doesn't spell out "s s s s s"
+      function playSnakeHiss(durationSec = 0.95) {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const sampleRate = ctx.sampleRate;
+        const length = Math.floor(sampleRate * durationSec);
+        const buffer = ctx.createBuffer(1, length, sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+
+        // Bandpass around 6200 Hz gives a natural human /s/ sibilant sound
+        const bandpass = ctx.createBiquadFilter();
+        bandpass.type = 'bandpass';
+        bandpass.frequency.setValueAtTime(6200, ctx.currentTime);
+        bandpass.Q.setValueAtTime(2.6, ctx.currentTime);
+
+        const highpass = ctx.createBiquadFilter();
+        highpass.type = 'highpass';
+        highpass.frequency.setValueAtTime(3800, ctx.currentTime);
+
+        const gain = ctx.createGain();
+        const now = ctx.currentTime;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.08);
+        gain.gain.setValueAtTime(0.11, now + Math.max(0.12, durationSec - 0.14));
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+        source.connect(highpass);
+        highpass.connect(bandpass);
+        bandpass.connect(gain);
+        gain.connect(ctx.destination);
+
+        source.start(now);
+        source.stop(now + durationSec + 0.02);
       }
 
       // ===== Web Speech API =====
@@ -2538,6 +2725,7 @@
           showToast('Read Aloud is not supported in this browser.');
           return;
         }
+        clearTimeout(stretchSpeakTimer);
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         const voice = getSelectedVoice();
@@ -2547,24 +2735,23 @@
         window.speechSynthesis.speak(u);
       }
 
+      // Plays a smooth "ssssss" hiss followed directly by the word (no letter-by-letter "s s s s")
       function speakStretchedWord(wordObj) {
         if (!('speechSynthesis' in window)) return;
+        clearTimeout(stretchSpeakTimer);
         window.speechSynthesis.cancel();
-        const voice = getSelectedVoice();
-        const baseRate = state.settings.speechRate || 0.88;
 
-        const u1 = new SpeechSynthesisUtterance('ssssss');
-        if (voice) u1.voice = voice;
-        u1.rate = Math.max(0.65, baseRate - 0.18);
-        u1.pitch = 1.04;
+        const hissDur = 0.95;
+        playSnakeHiss(hissDur);
 
-        const u2 = new SpeechSynthesisUtterance(wordObj.word);
-        if (voice) u2.voice = voice;
-        u2.rate = baseRate;
-        u2.pitch = 1.04;
-
-        window.speechSynthesis.speak(u1);
-        window.speechSynthesis.speak(u2);
+        stretchSpeakTimer = setTimeout(() => {
+          const voice = getSelectedVoice();
+          const u = new SpeechSynthesisUtterance(wordObj.word);
+          if (voice) u.voice = voice;
+          u.rate = Math.max(0.75, (state.settings.speechRate || 0.88) - 0.04);
+          u.pitch = 1.04;
+          window.speechSynthesis.speak(u);
+        }, Math.round((hissDur - 0.12) * 1000));
       }
 
       // ===== Confetti =====
@@ -2710,7 +2897,7 @@
         document.getElementById('endingPill').classList.remove('go-now');
         document.getElementById('snakeFill').style.width = '0%';
         document.getElementById('snakeRunner').style.left = '0%';
-        document.getElementById('snakeStatusText').textContent = 'Tap "Stretch the Snake" and hold sss...';
+        document.getElementById('snakeStatusText').textContent = 'Tap "Stretch & Say" and hold sss...';
         document.getElementById('snakeStatusText').classList.remove('finish');
 
         document.getElementById('hudSssPill').classList.remove('stretching');
@@ -2797,12 +2984,11 @@
           launchConfetti(65);
         }
 
-        // Check if entire session is now complete
         const allDone = planIds.length > 0 && planIds.every(id => rec.doneWords.includes(id));
         if (allDone && !rec.sessionDone) {
           rec.sessionDone = true;
           setTimeout(() => {
-            showToast(`🏆 ${currentSession === 'morning' ? 'Morning' : 'Evening'} session complete! Check 🌟 Stickers!`);
+            showToast(`🏆 ${currentSession === 'morning' ? 'Morning' : 'Evening'} session complete! Pick a 🌟 Sticker!`);
             launchConfetti(110);
             playCheerSfx();
           }, 500);
@@ -2839,6 +3025,7 @@
         const child = getActiveChild();
         document.getElementById('activeChildEmoji').textContent = child.emoji;
         document.getElementById('activeChildName').textContent = child.name;
+        document.getElementById('repGoalValue').textContent = child.repsGoal || 3;
 
         document.getElementById('btnMorning').classList.toggle('active', currentSession === 'morning');
         document.getElementById('btnEvening').classList.toggle('active', currentSession === 'evening');
@@ -2846,8 +3033,9 @@
         const stickerProg = computeStickerProgress(child);
         document.getElementById('stickerBadgeDot').classList.toggle('visible', stickerProg.readyToClaim > 0);
 
-        const dot = document.getElementById('headerSyncDot');
-        dot.className = 'sync-dot ' + (syncState === 'synced' ? 'synced' : syncState === 'syncing' ? 'syncing' : syncState === 'error' ? 'error' : '');
+        const dotCls = 'sync-dot ' + (syncState === 'synced' ? 'synced' : syncState === 'syncing' ? 'syncing' : syncState === 'error' ? 'error' : '');
+        document.getElementById('headerSyncDot').className = dotCls;
+        document.getElementById('menuSyncDot').className = dotCls;
 
         renderChildDropdown();
       }
@@ -2856,13 +3044,13 @@
         const dd = document.getElementById('childDropdown');
         const activeId = state.activeChildId;
         let html = state.children.map(c => `
-          <button class="child-option ${c.id === activeId ? 'active' : ''}" data-switch-child="${c.id}" type="button">
+          <button class="dropdown-item ${c.id === activeId ? 'active' : ''}" data-switch-child="${c.id}" type="button">
             <span>${c.emoji} ${escapeHtml(c.name)}</span>
             ${c.id === activeId ? '<span>✓</span>' : ''}
           </button>
         `).join('');
         html += `<div class="dropdown-divider"></div>
-          <button class="child-option" id="openProfilesFromDropdown" type="button">
+          <button class="dropdown-item" id="openProfilesFromDropdown" type="button">
             <span>➕ Add / Manage Profiles</span>
           </button>`;
         dd.innerHTML = html;
@@ -2959,16 +3147,19 @@
         const rec = getSessionRecord(child, today, currentSession);
         const goal = child.repsGoal || 3;
         const reps = rec.reps[wordId] || 0;
+        const isWordDone = reps >= goal;
+        const sentence = getWordSentence(w);
 
         document.getElementById('mobileSessionLabel').textContent =
           currentSession === 'morning' ? '☀️ Morning' : '🌙 Evening';
         document.getElementById('wordCounterPill').textContent =
           `Word ${activeWordIndex + 1} of ${planIds.length} • ${w.blend}`;
-        document.getElementById('repGoalValue').textContent = goal;
+        document.getElementById('wordDoneBadge').style.display = isWordDone ? 'inline-block' : 'none';
         document.getElementById('heroEmojiRing').textContent = w.emoji;
         document.getElementById('sssText').textContent = w.prefix + '...';
         document.getElementById('endingPill').textContent = w.ending;
         document.getElementById('fullWordLabel').textContent = w.word;
+        document.getElementById('btnSpeakStretched').textContent = `🔊 Hear Stretch ("sssss...${w.ending}")`;
 
         // Rep dots
         const dotsHtml = Array.from({ length: goal }, (_, i) => {
@@ -2977,11 +3168,17 @@
         }).join('');
         document.getElementById('repDotsRow').innerHTML = dotsHtml;
         document.getElementById('repHelperText').textContent =
-          reps >= goal ? `All ${goal} tries done! Great job! 🎉` : `${reps} of ${goal} tries completed`;
+          isWordDone ? `All ${goal} tries done! Now try the sentence below! 🎉` : `${reps} of ${goal} tries completed`;
+
+        // Sentence Box (unlocked after reps)
+        const sentenceBox = document.getElementById('sentenceBox');
+        sentenceBox.classList.toggle('visible', isWordDone);
+        document.getElementById('sentenceText').innerHTML = highlightWordInSentence(sentence, w.word);
+        const isLast = activeWordIndex >= planIds.length - 1;
+        document.getElementById('btnSentenceNext').textContent = isLast ? '✅ All Done! 🌟' : '✅ I Said It! Next →';
 
         // Prev / Next buttons
         document.getElementById('btnPrevWord').disabled = activeWordIndex === 0;
-        const isLast = activeWordIndex >= planIds.length - 1;
         document.getElementById('btnNextWord').textContent = isLast ? 'All Done! 🌟' : 'Next Word →';
 
         // Mobile Camera HUD Sync
@@ -2995,6 +3192,10 @@
           return `<div class="hud-rep-dot ${filled ? 'filled' : ''}">${filled ? '★' : i + 1}</div>`;
         }).join('');
         document.getElementById('hudNextDoneBtn').textContent = isLast ? 'Done ✓' : 'Next →';
+
+        const hudSentenceBar = document.getElementById('hudSentenceBar');
+        hudSentenceBar.classList.toggle('visible', isWordDone);
+        document.getElementById('hudSentenceText').textContent = `📖 "${sentence}"`;
       }
 
       // ===== Modal: Daily Plan =====
@@ -3077,7 +3278,6 @@
         const enabledSet = new Set(child.enabledWordIds || []);
         const allWords = getAllWordsForChild(child);
 
-        // Quick emojis for custom word
         const eq = document.getElementById('customWordEmojiQuick');
         const curEmoji = document.getElementById('cwEmoji').value;
         eq.innerHTML = CUSTOM_WORD_EMOJIS.map(em => `
@@ -3177,7 +3377,7 @@
         });
       }
 
-      // ===== Modal: Stickers =====
+      // ===== Modal: Stickers (Child picks which sticker to unlock!) =====
       function openStickersModal() {
         renderStickersModal();
         openModal('modalStickers');
@@ -3186,46 +3386,69 @@
       function renderStickersModal() {
         const child = getActiveChild();
         const prog = computeStickerProgress(child);
+        const canPick = prog.readyToClaim > 0;
 
         document.getElementById('stickerStatsHeadline').textContent =
           `${prog.claimed} / ${STICKER_CATALOG.length} Stickers Collected` +
           (prog.hasHalfRemainder ? ' (+ ½ toward next!)' : '');
 
-        const claimBtn = document.getElementById('btnClaimSticker');
-        if (prog.readyToClaim > 0) {
-          claimBtn.style.display = 'inline-flex';
-          claimBtn.textContent = `🎁 Claim New Sticker! (${prog.readyToClaim} ready)`;
-        } else {
-          claimBtn.style.display = 'none';
+        const banner = document.getElementById('stickerPickBanner');
+        banner.classList.toggle('visible', canPick);
+        if (canPick) {
+          banner.textContent = prog.readyToClaim === 1
+            ? '🎁 You earned a sticker! Tap any glowing sticker below to pick it!'
+            : `🎁 You earned ${prog.readyToClaim} stickers! Tap glowing stickers below to pick them!`;
         }
 
         const claimedSet = new Set(child.claimedStickers || []);
-        document.getElementById('stickerGrid').innerHTML = STICKER_CATALOG.map(st => {
+        const grid = document.getElementById('stickerGrid');
+        grid.innerHTML = STICKER_CATALOG.map(st => {
           const unlocked = claimedSet.has(st.id);
+          if (unlocked) {
+            return `
+              <div class="sticker-slot unlocked">
+                <div class="s-emoji">${st.emoji}</div>
+                <div class="s-name">${st.name}</div>
+              </div>
+            `;
+          }
+          if (canPick) {
+            return `
+              <button class="sticker-slot pickable" data-pick-sticker="${st.id}" type="button">
+                <div class="s-emoji">${st.emoji}</div>
+                <div class="s-name">${st.name}</div>
+              </button>
+            `;
+          }
           return `
-            <div class="sticker-slot ${unlocked ? 'unlocked' : 'locked'}">
+            <div class="sticker-slot locked">
               <div class="s-emoji">${st.emoji}</div>
-              <div class="s-name">${unlocked ? st.name : '???'}</div>
+              <div class="s-name">Locked</div>
             </div>
           `;
         }).join('');
+
+        grid.querySelectorAll('[data-pick-sticker]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pickSpecificSticker(btn.dataset.pickSticker);
+          });
+        });
       }
 
-      function claimNextSticker() {
+      function pickSpecificSticker(stickerId) {
         const child = getActiveChild();
         const prog = computeStickerProgress(child);
         if (prog.readyToClaim <= 0) return;
+        if ((child.claimedStickers || []).includes(stickerId)) return;
 
-        const claimedSet = new Set(child.claimedStickers || []);
-        const locked = STICKER_CATALOG.filter(st => !claimedSet.has(st.id));
-        if (locked.length === 0) return;
+        const st = STICKER_CATALOG.find(s => s.id === stickerId);
+        if (!st) return;
 
-        const nextSticker = locked[Math.floor(Math.random() * locked.length)];
-        child.claimedStickers.push(nextSticker.id);
+        child.claimedStickers.push(stickerId);
         saveState();
         playCheerSfx();
         launchConfetti(90);
-        showToast(`🎁 Unlocked ${nextSticker.emoji} ${nextSticker.name}!`);
+        showToast(`🎁 You picked ${st.emoji} ${st.name}!`);
         renderStickersModal();
         renderHeader();
       }
@@ -3251,7 +3474,6 @@
 
         const firstDay = new Date(year, month, 1);
         const daysInMonth = new Date(year, month + 1, 0).getDate();
-        // Mon=0 .. Sun=6
         const startOffset = (firstDay.getDay() + 6) % 7;
         const todayKey = getTodayKey();
 
@@ -3432,7 +3654,6 @@
             }
             syncState = 'synced';
           } else {
-            // First sign-in: upload current local state
             saveToCloudNow();
           }
           renderHeader();
@@ -3483,16 +3704,11 @@
           if (!target) {
             merged.children.push(JSON.parse(JSON.stringify(cc)));
           } else {
-            // Merge custom words
             const cwIds = new Set((target.customWords || []).map(w => w.id));
             (cc.customWords || []).forEach(w => { if (!cwIds.has(w.id)) target.customWords.push(w); });
-            // Merge enabled words
             target.enabledWordIds = Array.from(new Set([...(target.enabledWordIds || []), ...(cc.enabledWordIds || [])]));
-            // Merge daily plans
             target.dailyPlans = Object.assign({}, cc.dailyPlans || {}, target.dailyPlans || {});
-            // Merge stickers
             target.claimedStickers = Array.from(new Set([...(target.claimedStickers || []), ...(cc.claimedStickers || [])]));
-            // Merge completions
             target.completions = target.completions || {};
             for (const [dk, dayObj] of Object.entries(cc.completions || {})) {
               if (!target.completions[dk]) {
@@ -3597,16 +3813,40 @@
           .replace(/"/g, '&quot;');
       }
 
+      function goToNextWordOrFinish() {
+        const planIds = getTodayPlanIds(getActiveChild());
+        if (activeWordIndex < planIds.length - 1) {
+          activeWordIndex++;
+          resetSnakeBarUI();
+          renderAll();
+        } else {
+          showToast('🌟 You finished all words for this session!');
+          if (window.innerWidth <= 768) setMobileView('list');
+        }
+      }
+
       // ===== Wire Up Events =====
       function bindEvents() {
-        // Child dropdown toggle
-        const pillBtn = document.getElementById('childPillBtn');
-        const dd = document.getElementById('childDropdown');
-        pillBtn.addEventListener('click', e => {
+        const childDd = document.getElementById('childDropdown');
+        const mainDd = document.getElementById('mainMenuDropdown');
+
+        document.getElementById('childPillBtn').addEventListener('click', e => {
           e.stopPropagation();
-          dd.classList.toggle('open');
+          mainDd.classList.remove('open');
+          childDd.classList.toggle('open');
         });
-        document.addEventListener('click', () => dd.classList.remove('open'));
+
+        document.getElementById('btnMainMenu').addEventListener('click', e => {
+          e.stopPropagation();
+          childDd.classList.remove('open');
+          mainDd.classList.toggle('open');
+        });
+
+        mainDd.addEventListener('click', e => e.stopPropagation());
+        document.addEventListener('click', () => {
+          childDd.classList.remove('open');
+          mainDd.classList.remove('open');
+        });
 
         // Session toggles
         document.getElementById('btnMorning').addEventListener('click', () => {
@@ -3620,13 +3860,29 @@
           renderAll();
         });
 
-        // Header modals
-        document.getElementById('btnPlan').addEventListener('click', openPlanModal);
-        document.getElementById('btnWords').addEventListener('click', openWordsModal);
+        // Header direct buttons
         document.getElementById('btnStickers').addEventListener('click', openStickersModal);
         document.getElementById('btnProgress').addEventListener('click', openProgressModal);
-        document.getElementById('btnVoice').addEventListener('click', openVoiceModal);
-        document.getElementById('btnSync').addEventListener('click', openSyncModal);
+
+        // Menu items
+        document.getElementById('menuPlan').addEventListener('click', () => { mainDd.classList.remove('open'); openPlanModal(); });
+        document.getElementById('menuWords').addEventListener('click', () => { mainDd.classList.remove('open'); openWordsModal(); });
+        document.getElementById('menuVoice').addEventListener('click', () => { mainDd.classList.remove('open'); openVoiceModal(); });
+        document.getElementById('menuSync').addEventListener('click', () => { mainDd.classList.remove('open'); openSyncModal(); });
+
+        // Rep goal adjuster inside Menu
+        document.getElementById('repGoalMinus').addEventListener('click', () => {
+          const c = getActiveChild();
+          c.repsGoal = Math.max(1, (c.repsGoal || 3) - 1);
+          saveState();
+          renderAll();
+        });
+        document.getElementById('repGoalPlus').addEventListener('click', () => {
+          const c = getActiveChild();
+          c.repsGoal = Math.min(5, (c.repsGoal || 3) + 1);
+          saveState();
+          renderAll();
+        });
 
         // Close modal buttons & backdrop click
         document.querySelectorAll('[data-close-modal]').forEach(btn => {
@@ -3646,24 +3902,9 @@
 
         // Quick plan actions
         document.getElementById('quickPickFreshBtn').addEventListener('click', () => pickFiveFreshForChild(getActiveChild(), true));
-        document.getElementById('quickOpenPlanBtn').addEventListener('click', openPlanModal);
         document.getElementById('planPickFreshBtn').addEventListener('click', () => {
           pickFiveFreshForChild(getActiveChild(), true);
           renderPlanModal();
-        });
-
-        // Rep goal adjuster
-        document.getElementById('repGoalMinus').addEventListener('click', () => {
-          const c = getActiveChild();
-          c.repsGoal = Math.max(1, (c.repsGoal || 3) - 1);
-          saveState();
-          renderAll();
-        });
-        document.getElementById('repGoalPlus').addEventListener('click', () => {
-          const c = getActiveChild();
-          c.repsGoal = Math.min(5, (c.repsGoal || 3) + 1);
-          saveState();
-          renderAll();
         });
 
         // Read aloud
@@ -3676,6 +3917,22 @@
           const c = getActiveChild();
           const w = getWordById(c, getTodayPlanIds(c)[activeWordIndex]);
           if (w) speakText(w.word);
+        });
+
+        // Sentence audio & next
+        document.getElementById('btnPlaySentence').addEventListener('click', () => {
+          const c = getActiveChild();
+          const w = getWordById(c, getTodayPlanIds(c)[activeWordIndex]);
+          if (w) speakText(getWordSentence(w));
+        });
+        document.getElementById('btnSentenceNext').addEventListener('click', () => {
+          playCheerSfx();
+          goToNextWordOrFinish();
+        });
+        document.getElementById('hudPlaySentenceBtn').addEventListener('click', () => {
+          const c = getActiveChild();
+          const w = getWordById(c, getTodayPlanIds(c)[activeWordIndex]);
+          if (w) speakText(getWordSentence(w));
         });
 
         // Practice buttons
@@ -3694,17 +3951,7 @@
             renderAll();
           }
         });
-        document.getElementById('btnNextWord').addEventListener('click', () => {
-          const planIds = getTodayPlanIds(getActiveChild());
-          if (activeWordIndex < planIds.length - 1) {
-            activeWordIndex++;
-            resetSnakeBarUI();
-            renderAll();
-          } else {
-            showToast('🌟 You reached the last word for this session!');
-            if (window.innerWidth <= 768) setMobileView('list');
-          }
-        });
+        document.getElementById('btnNextWord').addEventListener('click', goToNextWordOrFinish);
 
         // Mobile 3-step controls
         document.getElementById('mobileBackToListBtn').addEventListener('click', () => setMobileView('list'));
@@ -3746,25 +3993,24 @@
           const ending = cwEndingInput.value.trim().toLowerCase() || (word.startsWith('s') ? word.slice(1) : word);
           const emoji = document.getElementById('cwEmoji').value.trim() || '⭐';
           const blend = document.getElementById('cwBlend').value;
+          const sentence = document.getElementById('cwSentence').value.trim() || `I can say ${word} nice and clear!`;
           if (!word) return;
 
           const child = getActiveChild();
           const newWord = {
             id: 'cw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-            word, prefix, ending, emoji, blend
+            word, prefix, ending, emoji, blend, sentence
           };
           child.customWords.push(newWord);
           child.enabledWordIds.push(newWord.id);
           cwWordInput.value = '';
           cwEndingInput.value = '';
+          document.getElementById('cwSentence').value = '';
           saveState();
           renderWordsModal();
           renderAll();
           showToast(`Added "${word}" (${emoji}) to active pool!`);
         });
-
-        // Stickers claim
-        document.getElementById('btnClaimSticker').addEventListener('click', claimNextSticker);
 
         // Calendar navigation
         document.getElementById('calPrevBtn').addEventListener('click', () => {
