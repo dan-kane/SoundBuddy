@@ -1,0 +1,3892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3f7ff" />
+  <title>SoundBuddy — S-Blend Speech Practice</title>
+
+  <!-- External Firebase config (safe fallback to Local Only mode if missing) -->
+  <script src="firebase-config.js" onerror="window.FIREBASE_CONFIG = window.FIREBASE_CONFIG || null;"></script>
+  <!-- Firebase 10.14.1 Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg: #f3f7ff;
+      --surface: #ffffff;
+      --surface-soft: #f8faff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --success: #10b981;
+      --success-hover: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-soft: #fffbeb;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Nunito", Helvetica, Arial, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* ===== Header ===== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(243, 247, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+      padding: calc(10px + var(--safe-top)) calc(16px + var(--safe-right)) 10px calc(16px + var(--safe-left));
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .child-switcher-wrap {
+      position: relative;
+    }
+
+    .child-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .child-pill:hover {
+      border-color: var(--primary);
+    }
+
+    .child-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 230px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+      padding: 6px;
+      z-index: 60;
+      display: none;
+    }
+
+    .child-dropdown.open {
+      display: block;
+    }
+
+    .child-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-align: left;
+    }
+
+    .child-option:hover {
+      background: var(--primary-soft);
+    }
+
+    .child-option.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .session-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .session-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+
+    .session-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn .badge-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--warning);
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+      animation: pulse-dot 1.6s infinite;
+      display: none;
+    }
+
+    .nav-btn .badge-dot.visible {
+      display: block;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+    }
+    .sync-dot.synced { background: var(--success); }
+    .sync-dot.syncing { background: var(--warning); }
+    .sync-dot.error { background: var(--danger); }
+
+    /* ===== Main Workspace (Desktop / iPad Split) ===== */
+    .main-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px calc(16px + var(--safe-right)) calc(28px + var(--safe-bottom)) calc(16px + var(--safe-left));
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.95fr) minmax(380px, 1.15fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(226, 232, 240, 0.75);
+      padding: 20px;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ===== Mirror Camera Card ===== */
+    .camera-card {
+      padding: 16px;
+    }
+
+    .camera-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .camera-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .camera-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0f172a;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .camera-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: none;
+    }
+
+    .camera-stage video.active {
+      display: block;
+    }
+
+    .camera-placeholder {
+      text-align: center;
+      color: #cbd5e1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .camera-placeholder .cam-icon {
+      font-size: 2.5rem;
+    }
+
+    .camera-oval {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .camera-oval::after {
+      content: "";
+      width: 54%;
+      height: 76%;
+      border: 2.5px dashed rgba(255, 255, 255, 0.55);
+      border-radius: 50%;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.15);
+    }
+
+    .camera-tip {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+    }
+
+    /* ===== Daily Check-In Word List ===== */
+    .checkin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .checkin-title {
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .session-progress-pill {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .session-progress-pill.done {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .word-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .word-list-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 2px solid transparent;
+      text-align: left;
+      transition: all 0.16s;
+    }
+
+    .word-list-item:hover {
+      background: var(--primary-soft);
+      border-color: rgba(79, 70, 229, 0.25);
+    }
+
+    .word-list-item.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.12);
+    }
+
+    .word-list-item.completed {
+      background: var(--success-soft);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .word-list-item.completed.active {
+      border-color: var(--success);
+    }
+
+    .wli-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .wli-emoji {
+      font-size: 1.9rem;
+      line-height: 1;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .wli-info {
+      min-width: 0;
+    }
+
+    .wli-word {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .wli-split {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .wli-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .blend-chip {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .check-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+      background: var(--surface);
+      color: transparent;
+      transition: all 0.2s;
+    }
+
+    .word-list-item.completed .check-circle {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .streak-warn-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--warning-soft);
+      color: #b45309;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    /* ===== Right Column: Active Word Practice Card ===== */
+    .practice-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .mobile-back-row {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .practice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .word-counter-pill {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .rep-adjust-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .rep-adjust-pill button {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rep-adjust-pill button:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .hero-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 10px 0 4px;
+      gap: 10px;
+    }
+
+    .hero-emoji-ring {
+      width: 118px;
+      height: 118px;
+      border-radius: 30px;
+      background: linear-gradient(145deg, #eef2ff 0%, #f8faff 100%);
+      border: 2px solid #e0e7ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4.5rem;
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.1);
+      transition: transform 0.25s;
+    }
+
+    .hero-emoji-ring.bounce {
+      animation: pop-bounce 0.55s ease;
+    }
+
+    @keyframes pop-bounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.14) rotate(-3deg); }
+      70% { transform: scale(0.96) rotate(2deg); }
+      100% { transform: scale(1); }
+    }
+
+    /* ===== Stretch the Snake Cue ===== */
+    .snake-cue-box {
+      background: linear-gradient(180deg, #f8faff 0%, #eef2ff 100%);
+      border: 2px solid #dbeafe;
+      border-radius: 16px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sound-split-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sss-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.32);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .sss-pill.stretching {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 8px rgba(79, 70, 229, 0.2), 0 10px 26px rgba(79, 70, 229, 0.45);
+      animation: sss-glow 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes sss-glow {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.18); }
+    }
+
+    .plus-sign {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--text-muted);
+    }
+
+    .ending-pill {
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 2.5px solid #cbd5e1;
+      color: var(--text);
+      font-size: 1.75rem;
+      font-weight: 900;
+      transition: all 0.22s;
+    }
+
+    .ending-pill.go-now {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+      transform: scale(1.1);
+      box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.22);
+    }
+
+    .full-word-label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .full-word-label strong {
+      color: var(--text);
+      font-size: 1.12rem;
+    }
+
+    /* Snake Slither Progress Track */
+    .snake-track-wrap {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .snake-track {
+      position: relative;
+      height: 22px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .snake-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1 0%, #4f46e5 70%, #10b981 100%);
+      border-radius: 999px;
+      transition: width 0.05s linear;
+    }
+
+    .snake-runner {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      transform: translate(-50%, -50%);
+      font-size: 1.25rem;
+      pointer-events: none;
+      transition: left 0.05s linear;
+    }
+
+    .snake-status-text {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-align: center;
+      min-height: 20px;
+    }
+
+    .snake-status-text.finish {
+      color: var(--success);
+    }
+
+    /* ===== Read Aloud & Rep Controls ===== */
+    .audio-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 18px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      transition: all 0.16s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+    }
+    .btn-success:hover { background: var(--success-hover); }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .btn-soft:hover { background: #e0e7ff; }
+
+    .btn-outline {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-warning {
+      background: var(--warning-soft);
+      color: #b45309;
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      border-radius: 10px;
+    }
+
+    .btn-lg {
+      padding: 14px 24px;
+      font-size: 1.05rem;
+      border-radius: 16px;
+    }
+
+    /* Rep Counter Dots */
+    .reps-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: var(--surface-soft);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .reps-dots {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rep-dot {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2.5px solid #cbd5e1;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      transition: all 0.22s;
+    }
+
+    .rep-dot.filled {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+      transform: scale(1.06);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .practice-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .practice-actions .span-2 {
+      grid-column: span 2;
+    }
+
+    .mobile-start-camera-btn {
+      display: none;
+    }
+
+    .nav-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ===== Mobile Full-Screen Camera Overlay ===== */
+    .mobile-camera-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: #0b1120;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    .mobile-camera-overlay video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    .mobile-camera-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #cbd5e1;
+      text-align: center;
+      padding: 24px;
+      gap: 10px;
+    }
+
+    .mobile-camera-oval {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-camera-oval::after {
+      content: "";
+      width: 68vw;
+      max-width: 300px;
+      height: 44dvh;
+      max-height: 360px;
+      border: 3px dashed rgba(255, 255, 255, 0.55);
+      border-radius: 50%;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: calc(12px + var(--safe-top)) calc(14px + var(--safe-right)) 14px calc(14px + var(--safe-left));
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.82) 0%, rgba(15, 23, 42, 0) 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 5;
+    }
+
+    .hud-word-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(10px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .hud-close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .hud-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 16px calc(16px + var(--safe-right)) calc(18px + var(--safe-bottom)) calc(16px + var(--safe-left));
+      background: linear-gradient(0deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.65) 75%, rgba(15, 23, 42, 0) 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 5;
+    }
+
+    .hud-split-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .hud-sss-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+    .hud-sss-pill.stretching {
+      box-shadow: 0 0 0 6px rgba(99, 102, 241, 0.45);
+      transform: scale(1.06);
+    }
+
+    .hud-end-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+    .hud-end-pill.go-now {
+      background: var(--success);
+      border-color: var(--success);
+      transform: scale(1.08);
+    }
+
+    .hud-reps {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .hud-rep-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .hud-rep-dot.filled {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .hud-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .hud-btn {
+      padding: 12px 10px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+    }
+
+    .hud-btn.primary {
+      background: var(--primary);
+      border-color: transparent;
+    }
+
+    .hud-btn.success {
+      background: var(--success);
+      border-color: transparent;
+    }
+
+    /* ===== Mobile 3-Step Drill-Down (<= 768px) ===== */
+    @media (max-width: 768px) {
+      .header-inner {
+        gap: 8px;
+      }
+
+      .brand {
+        font-size: 1.08rem;
+      }
+
+      .nav-btn {
+        padding: 6px 9px;
+        font-size: 0.8rem;
+      }
+
+      .main-wrap {
+        padding: 12px calc(12px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(12px + var(--safe-left));
+      }
+
+      .workspace {
+        display: block;
+      }
+
+      /* Hide desktop inline mirror camera on mobile; use full-screen overlay instead */
+      .camera-card {
+        display: none;
+      }
+
+      /* Mobile view routing */
+      body[data-mobile-view="list"] .practice-card {
+        display: none;
+      }
+      body[data-mobile-view="list"] .left-col {
+        display: flex;
+      }
+
+      body[data-mobile-view="detail"] .left-col {
+        display: none;
+      }
+      body[data-mobile-view="detail"] .practice-card {
+        display: flex;
+      }
+      body[data-mobile-view="detail"] .mobile-back-row {
+        display: flex;
+      }
+      body[data-mobile-view="detail"] .mobile-start-camera-btn {
+        display: inline-flex;
+      }
+
+      body[data-mobile-view="camera"] .app-header,
+      body[data-mobile-view="camera"] .main-wrap {
+        display: none;
+      }
+      body[data-mobile-view="camera"] .mobile-camera-overlay {
+        display: block;
+      }
+
+      .practice-card {
+        padding: 18px 16px;
+      }
+
+      .sss-pill, .ending-pill {
+        font-size: 1.45rem;
+        padding: 8px 16px;
+      }
+
+      .hero-emoji-ring {
+        width: 96px;
+        height: 96px;
+        font-size: 3.6rem;
+      }
+    }
+
+    /* ===== Modals ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 660px;
+      max-height: 88dvh;
+      background: var(--surface);
+      border-radius: 22px;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: #e2e8f0;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--surface-soft);
+    }
+
+    /* Filter Pills */
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Grid cards inside modals */
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .picker-item {
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .picker-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .picker-item.disabled-pool {
+      opacity: 0.55;
+    }
+
+    .picker-emoji {
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field.full {
+      grid-column: span 2;
+    }
+
+    .form-field label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Stickers */
+    .sticker-summary {
+      background: linear-gradient(135deg, #eef2ff 0%, #ecfdf5 100%);
+      border: 1.5px solid #dbeafe;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 10px;
+    }
+
+    .sticker-slot {
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      border: 2px dashed #cbd5e1;
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .sticker-slot.unlocked {
+      border-style: solid;
+      border-color: #c7d2fe;
+      background: linear-gradient(145deg, #ffffff 0%, #eef2ff 100%);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sticker-slot .s-emoji {
+      font-size: 2.1rem;
+      line-height: 1;
+    }
+
+    .sticker-slot.locked .s-emoji {
+      filter: grayscale(1) opacity(0.22);
+    }
+
+    .sticker-slot .s-name {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Calendar */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .stat-lbl {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cal-dow {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      gap: 2px;
+    }
+
+    .cal-day.empty {
+      border: none;
+      background: transparent;
+    }
+
+    .cal-day.today {
+      border: 2px solid var(--primary);
+    }
+
+    .cal-day.has-one {
+      background: #eef2ff;
+      border-color: #a5b4fc;
+    }
+
+    .cal-day.has-both {
+      background: var(--success-soft);
+      border-color: var(--success);
+    }
+
+    /* Inline 2-step confirm */
+    .inline-confirm {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Cheer Toast & Confetti */
+    .cheer-toast {
+      position: fixed;
+      bottom: calc(24px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: #1e293b;
+      color: #fff;
+      padding: 13px 22px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.28);
+      z-index: 150;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
+      opacity: 0;
+      pointer-events: none;
+      text-align: center;
+      max-width: 92vw;
+    }
+
+    .cheer-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 140;
+    }
+
+    .muted-note {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .sync-card-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .emoji-quick-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .emoji-chip {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .emoji-chip.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    @media (max-width: 520px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-field.full {
+        grid-column: span 1;
+      }
+      .stats-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body data-mobile-view="list">
+  <canvas id="confettiCanvas"></canvas>
+  <div id="cheerToast" class="cheer-toast"></div>
+
+  <!-- ===== Header ===== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <div class="brand">🗣️ SoundBuddy</div>
+
+        <div class="child-switcher-wrap">
+          <button id="childPillBtn" class="child-pill" type="button" aria-haspopup="true">
+            <span id="activeChildEmoji">🦄</span>
+            <span id="activeChildName">Tali</span>
+            <span>▼</span>
+          </button>
+          <div id="childDropdown" class="child-dropdown"></div>
+        </div>
+
+        <div class="session-toggle" role="group" aria-label="Session">
+          <button id="btnMorning" class="session-btn active" type="button">☀️ Morning</button>
+          <button id="btnEvening" class="session-btn" type="button">🌙 Evening</button>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnPlan" class="nav-btn" type="button">🎯 Plan</button>
+        <button id="btnWords" class="nav-btn" type="button">⚙️ Words</button>
+        <button id="btnStickers" class="nav-btn" type="button">
+          🌟 Stickers
+          <span id="stickerBadgeDot" class="badge-dot"></span>
+        </button>
+        <button id="btnProgress" class="nav-btn" type="button">📅 Progress</button>
+        <button id="btnVoice" class="nav-btn" type="button">🗣️ Voice</button>
+        <button id="btnSync" class="nav-btn" type="button">
+          <span id="headerSyncDot" class="sync-dot"></span>
+          ☁️ Sync
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Main Workspace ===== -->
+  <main class="main-wrap">
+    <div class="workspace">
+      <!-- Left Column: Mirror Camera (Desktop/iPad) + Today's Words -->
+      <section class="left-col">
+        <div class="card camera-card">
+          <div class="camera-header">
+            <div class="camera-title">🪞 Magic Mirror</div>
+            <button id="desktopCamToggle" class="btn btn-soft btn-sm" type="button">📷 Start Mirror</button>
+          </div>
+          <div class="camera-stage">
+            <video id="desktopVideo" autoplay playsinline muted></video>
+            <div id="desktopCamPlaceholder" class="camera-placeholder">
+              <div class="cam-icon">🐍🪞</div>
+              <div style="font-weight:700;">Watch your tongue &amp; smile!</div>
+              <div style="font-size:0.82rem;opacity:0.8;">Keep your teeth close together for a nice long "sss..."</div>
+            </div>
+            <div class="camera-oval"></div>
+            <div id="desktopCamTip" class="camera-tip" style="display:none;">Teeth together • Stretch the "sss..." 🐍</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="checkin-header">
+            <div class="checkin-title">
+              <span id="todayListHeading">☀️ Morning Words</span>
+            </div>
+            <span id="sessionProgressPill" class="session-progress-pill">0 / 5 done</span>
+          </div>
+          <div id="todayWordList" class="word-list"></div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="quickPickFreshBtn" class="btn btn-outline btn-sm" type="button">🎲 Pick 5 Fresh!</button>
+            <button id="quickOpenPlanBtn" class="btn btn-soft btn-sm" type="button">🎯 Edit Today's Words</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Active Word Practice Card -->
+      <section class="card practice-card" id="practiceCard">
+        <div class="mobile-back-row">
+          <button id="mobileBackToListBtn" class="btn btn-outline btn-sm" type="button">← Back</button>
+          <span id="mobileSessionLabel" class="word-counter-pill">☀️ Morning</span>
+        </div>
+
+        <div class="practice-top">
+          <span id="wordCounterPill" class="word-counter-pill">Word 1 of 5 • sn-</span>
+          <div class="rep-adjust-pill">
+            <span>Goal:</span>
+            <button id="repGoalMinus" type="button" aria-label="Decrease reps">−</button>
+            <strong id="repGoalValue">3</strong>
+            <button id="repGoalPlus" type="button" aria-label="Increase reps">+</button>
+            <span>reps</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div id="heroEmojiRing" class="hero-emoji-ring">🐌</div>
+        </div>
+
+        <!-- Stretch the Snake Visual Cue -->
+        <div class="snake-cue-box">
+          <div class="sound-split-row">
+            <div id="sssPill" class="sss-pill">🐍 <span id="sssText">sss...</span></div>
+            <span class="plus-sign">+</span>
+            <div id="endingPill" class="ending-pill">nail</div>
+          </div>
+          <div class="full-word-label">Word: <strong id="fullWordLabel">snail</strong></div>
+
+          <div class="snake-track-wrap">
+            <div class="snake-track">
+              <div id="snakeFill" class="snake-fill"></div>
+              <div id="snakeRunner" class="snake-runner">🐍</div>
+            </div>
+            <div id="snakeStatusText" class="snake-status-text">Tap "Stretch the Snake" and hold sss...</div>
+          </div>
+        </div>
+
+        <!-- Audio Buttons -->
+        <div class="audio-row">
+          <button id="btnSpeakStretched" class="btn btn-soft" type="button">🔊 Hear Stretch ("sss... nail")</button>
+          <button id="btnSpeakNormal" class="btn btn-outline" type="button">🗣️ Normal Word</button>
+        </div>
+
+        <!-- Rep Dots -->
+        <div class="reps-box">
+          <div id="repDotsRow" class="reps-dots"></div>
+          <div id="repHelperText" style="font-size:0.84rem;font-weight:700;color:var(--text-muted);">0 of 3 tries completed</div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="practice-actions">
+          <button id="btnMobileStartCam" class="btn btn-primary btn-lg span-2 mobile-start-camera-btn" type="button">
+            📷 Start Mirror Practice
+          </button>
+          <button id="btnStretchRun" class="btn btn-primary btn-lg span-2" type="button">
+            🐍 Stretch &amp; Say!
+          </button>
+          <button id="btnAddRepManual" class="btn btn-success" type="button">✅ Count Rep (+1)</button>
+          <button id="btnTryAgain" class="btn btn-outline" type="button">🔄 Reset Word</button>
+        </div>
+
+        <div class="nav-footer-row">
+          <button id="btnPrevWord" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btnMarkWordDone" class="btn btn-soft btn-sm" type="button">⭐ Mark Done</button>
+          <button id="btnNextWord" class="btn btn-primary btn-sm" type="button">Next Word →</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===== Mobile Full-Screen Camera Overlay ===== -->
+  <div id="mobileCameraOverlay" class="mobile-camera-overlay">
+    <video id="mobileVideo" autoplay playsinline muted></video>
+    <div id="mobileCamFallback" class="mobile-camera-fallback" style="display:none;">
+      <div style="font-size:3rem;">📷</div>
+      <div style="font-weight:800;font-size:1.05rem;">Camera unavailable</div>
+      <div style="font-size:0.86rem;opacity:0.85;max-width:280px;">You can still practise using the snake stretch bar below!</div>
+    </div>
+    <div class="mobile-camera-oval"></div>
+
+    <div class="hud-top">
+      <div class="hud-word-badge">
+        <span id="hudEmoji" style="font-size:1.6rem;">🐌</span>
+        <div>
+          <div id="hudWordTitle" style="font-weight:900;font-size:1rem;line-height:1.1;">snail</div>
+          <div id="hudWordSub" style="font-size:0.74rem;opacity:0.8;">Word 1 of 5</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="hudSpeakBtn" class="hud-close-btn" type="button" aria-label="Read aloud">🔊</button>
+        <button id="hudCloseBtn" class="hud-close-btn" type="button" aria-label="Close camera">✕</button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="hud-split-row">
+        <div id="hudSssPill" class="hud-sss-pill">🐍 sss...</div>
+        <span style="font-weight:900;opacity:0.8;">+</span>
+        <div id="hudEndPill" class="hud-end-pill">nail</div>
+      </div>
+
+      <div class="snake-track" style="height:18px;background:rgba(255,255,255,0.2);">
+        <div id="hudSnakeFill" class="snake-fill"></div>
+        <div id="hudSnakeRunner" class="snake-runner">🐍</div>
+      </div>
+      <div id="hudSnakeStatus" style="text-align:center;font-size:0.84rem;font-weight:800;color:#e0e7ff;">Tap Stretch to glide the snake!</div>
+
+      <div id="hudRepsRow" class="hud-reps"></div>
+
+      <div class="hud-controls">
+        <button id="hudTryAgainBtn" class="hud-btn" type="button">🔄 Try Again</button>
+        <button id="hudStretchBtn" class="hud-btn primary" type="button">🐍 Stretch!</button>
+        <button id="hudNextDoneBtn" class="hud-btn success" type="button">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: Daily Plan (Pick up to 5 words) ===== -->
+  <div id="modalPlan" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">🎯 Today's 5-Word Plan</h2>
+        <button class="modal-close" data-close-modal="modalPlan" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <p class="muted-note">Pick up to <strong>5 words</strong> for today. Words picked 3+ days in a row show an amber badge.</p>
+          <button id="planPickFreshBtn" class="btn btn-primary btn-sm" type="button">🎲 Pick 5 Fresh!</button>
+        </div>
+        <div id="planBlendFilters" class="filter-pills"></div>
+        <div id="planSelectedCount" style="font-size:0.88rem;font-weight:800;color:var(--primary);">Selected: 5 / 5</div>
+        <div id="planWordGrid" class="picker-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="modalPlan" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: Words Manager & Add Custom Word ===== -->
+  <div id="modalWords" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">⚙️ Word Library Manager</h2>
+        <button class="modal-close" data-close-modal="modalWords" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="sync-card-box">
+          <div style="font-weight:800;font-size:0.96rem;">➕ Add Custom Word</div>
+          <form id="addCustomWordForm" class="form-grid">
+            <div class="form-field">
+              <label for="cwWord">Word (e.g. strawberry)</label>
+              <input id="cwWord" class="form-input" type="text" placeholder="strawberry" required />
+            </div>
+            <div class="form-field">
+              <label for="cwBlend">Blend Group</label>
+              <select id="cwBlend" class="form-select">
+                <option value="sn-">sn-</option>
+                <option value="st-">st-</option>
+                <option value="sp-">sp-</option>
+                <option value="sl-">sl-</option>
+                <option value="sw-">sw-</option>
+                <option value="sk-/sc-">sk-/sc-</option>
+                <option value="sm-">sm-</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="cwPrefix">Stretch Prefix</label>
+              <input id="cwPrefix" class="form-input" type="text" value="sss" required />
+            </div>
+            <div class="form-field">
+              <label for="cwEnding">Rest of Word</label>
+              <input id="cwEnding" class="form-input" type="text" placeholder="trawberry" required />
+            </div>
+            <div class="form-field full">
+              <label for="cwEmoji">Emoji Visual</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input id="cwEmoji" class="form-input" style="max-width:90px;text-align:center;font-size:1.2rem;" type="text" value="🍓" required />
+                <div class="emoji-quick-row" id="customWordEmojiQuick"></div>
+              </div>
+            </div>
+            <div class="form-field full">
+              <button class="btn btn-primary btn-sm" type="submit">Add to Active Pool</button>
+            </div>
+          </form>
+        </div>
+
+        <div>
+          <div style="font-weight:800;font-size:0.95rem;margin-bottom:8px;">Toggle Active Pool Words</div>
+          <div id="wordsBlendFilters" class="filter-pills" style="margin-bottom:10px;"></div>
+          <div id="wordsManagerGrid" class="picker-grid"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="modalWords" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: Weekly Sticker Book ===== -->
+  <div id="modalStickers" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">🌟 Weekly Sticker Book</h2>
+        <button class="modal-close" data-close-modal="modalStickers" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="sticker-summary">
+          <div>
+            <div id="stickerStatsHeadline" style="font-weight:900;font-size:1.05rem;">0 / 30 Stickers Collected</div>
+            <p class="muted-note" id="stickerSubNote">1st practice day each Mon–Sun week = 1 full sticker • Each extra day = ½ sticker (2 halves = 1 sticker)</p>
+          </div>
+          <button id="btnClaimSticker" class="btn btn-success" type="button" style="display:none;">🎁 Claim New Sticker!</button>
+        </div>
+        <div id="stickerGrid" class="sticker-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="modalStickers" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: Progress Calendar ===== -->
+  <div id="modalProgress" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">📅 Progress &amp; Streaks</h2>
+        <button class="modal-close" data-close-modal="modalProgress" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-row">
+          <div class="stat-box">
+            <div id="statCurrentStreak" class="stat-val">0</div>
+            <div class="stat-lbl">🔥 Day Streak</div>
+          </div>
+          <div class="stat-box">
+            <div id="statTotalSessions" class="stat-val">0</div>
+            <div class="stat-lbl">⭐ Sessions Done</div>
+          </div>
+          <div class="stat-box">
+            <div id="statPracticeDays" class="stat-val">0</div>
+            <div class="stat-lbl">📅 Practice Days</div>
+          </div>
+        </div>
+
+        <div class="cal-nav">
+          <button id="calPrevBtn" class="btn btn-outline btn-sm" type="button">← Prev</button>
+          <strong id="calMonthTitle" style="font-size:1.02rem;">December 2026</strong>
+          <button id="calNextBtn" class="btn btn-outline btn-sm" type="button">Next →</button>
+        </div>
+
+        <div class="cal-grid" id="calGrid"></div>
+        <p class="muted-note" style="text-align:center;">☀️ Morning done • 🌙 Evening done • 🌟 Both sessions done</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="modalProgress" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: Voice & Audio Settings ===== -->
+  <div id="modalVoice" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">🗣️ Voice &amp; Sound Settings</h2>
+        <button class="modal-close" data-close-modal="modalVoice" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="voiceSelect">Read Aloud Voice (Natural / Enhanced prioritized)</label>
+          <select id="voiceSelect" class="form-select"></select>
+        </div>
+
+        <div class="form-field">
+          <label for="speechRateRange">Speaking Speed: <strong id="speechRateVal">0.88x</strong></label>
+          <input id="speechRateRange" type="range" min="0.7" max="1.1" step="0.02" value="0.88" />
+        </div>
+
+        <div class="form-field">
+          <label for="stretchSecRange">Snake Stretch Hold Time: <strong id="stretchSecVal">1.5s</strong></label>
+          <input id="stretchSecRange" type="range" min="1.0" max="2.5" step="0.1" value="1.5" />
+        </div>
+
+        <label style="display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;">
+          <input id="sfxToggle" type="checkbox" checked style="width:18px;height:18px;" />
+          Play soft tick &amp; chime sound effects
+        </label>
+
+        <div>
+          <button id="btnTestVoice" class="btn btn-soft btn-sm" type="button">🔊 Test Voice ("sss... snail")</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="modalVoice" type="button">Save &amp; Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: Profiles (Add / Delete Child) ===== -->
+  <div id="modalProfiles" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">👶 Manage Child Profiles</h2>
+        <button class="modal-close" data-close-modal="modalProfiles" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="sync-card-box">
+          <div style="font-weight:800;">➕ Add Child</div>
+          <form id="addChildForm" class="form-grid">
+            <div class="form-field">
+              <label for="newChildName">First Name</label>
+              <input id="newChildName" class="form-input" type="text" placeholder="e.g. Lyra" required />
+            </div>
+            <div class="form-field">
+              <label>Pick Avatar</label>
+              <div class="emoji-quick-row" id="childAvatarPicker"></div>
+            </div>
+            <div class="form-field full">
+              <button class="btn btn-primary btn-sm" type="submit">Create Profile</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="profilesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="modalProfiles" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: Cloud Sync & Backup ===== -->
+  <div id="modalSync" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">☁️ Cloud Sync &amp; Backup</h2>
+        <button class="modal-close" data-close-modal="modalSync" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="sync-card-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div id="syncStatusTitle" style="font-weight:800;">Local Only Mode</div>
+              <div id="syncStatusDetail" class="muted-note">Data is saved automatically on this device.</div>
+            </div>
+            <div id="syncAuthActions" style="display:flex;gap:8px;"></div>
+          </div>
+
+          <div id="syncMigrationBox" style="display:none;border-top:1px solid var(--border);padding-top:12px;flex-direction:column;gap:8px;">
+            <div style="font-weight:800;font-size:0.88rem;">Sync Tools (Firestore: /users/{uid}/apps/soundbuddy)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button id="btnMergeCloud" class="btn btn-soft btn-sm" type="button">🔄 Merge Local &amp; Cloud</button>
+              <span id="overwriteCloudWrap" class="inline-confirm">
+                <button id="btnOverwriteCloudInit" class="btn btn-warning btn-sm" type="button">⬆️ Upload Local (Overwrite Cloud)</button>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sync-card-box">
+          <div style="font-weight:800;">💾 Manual JSON Backup</div>
+          <p class="muted-note">Download a backup of all profiles, custom words, streaks, and stickers, or restore from a saved file.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button id="btnExportJson" class="btn btn-outline btn-sm" type="button">⬇️ Download Backup (.json)</button>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+              ⬆️ Restore Backup
+              <input id="inputImportJson" type="file" accept="application/json,.json" style="display:none;" />
+            </label>
+          </div>
+          <div id="backupStatusMsg" class="muted-note" style="font-weight:700;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="modalSync" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ===== Constants & Built-in Data =====
+      const STORAGE_KEY = 'soundbuddy_v1_state';
+      const BLEND_GROUPS = ['All', 'sn-', 'st-', 'sp-', 'sl-', 'sw-', 'sk-/sc-', 'sm-'];
+      const AVATAR_CHOICES = ['🦄', '🦋', '🐼', '🦊', '🐰', '🦁', '🦖', '🌈', '⭐', '🧜‍♀️'];
+      const CUSTOM_WORD_EMOJIS = ['🍓', '⭐', '🐍', '🐌', '🕷️', '❄️', '🥄', '🛴', '😊', '🐢', '🌊', '🪁'];
+
+      const BUILTIN_WORDS = [
+        // sn-
+        { id: 'w_snail', word: 'snail', prefix: 'sss', ending: 'nail', emoji: '🐌', blend: 'sn-' },
+        { id: 'w_snake', word: 'snake', prefix: 'sss', ending: 'nake', emoji: '🐍', blend: 'sn-' },
+        { id: 'w_snow', word: 'snow', prefix: 'sss', ending: 'now', emoji: '❄️', blend: 'sn-' },
+        { id: 'w_snack', word: 'snack', prefix: 'sss', ending: 'nack', emoji: '🍎', blend: 'sn-' },
+        { id: 'w_sniff', word: 'sniff', prefix: 'sss', ending: 'niff', emoji: '👃', blend: 'sn-' },
+        { id: 'w_snap', word: 'snap', prefix: 'sss', ending: 'nap', emoji: '🫰', blend: 'sn-' },
+        // st-
+        { id: 'w_star', word: 'star', prefix: 'sss', ending: 'tar', emoji: '⭐', blend: 'st-' },
+        { id: 'w_stop', word: 'stop', prefix: 'sss', ending: 'top', emoji: '🛑', blend: 'st-' },
+        { id: 'w_stick', word: 'stick', prefix: 'sss', ending: 'tick', emoji: '🪵', blend: 'st-' },
+        { id: 'w_step', word: 'step', prefix: 'sss', ending: 'tep', emoji: '🪜', blend: 'st-' },
+        { id: 'w_storm', word: 'storm', prefix: 'sss', ending: 'torm', emoji: '⛈️', blend: 'st-' },
+        // sp-
+        { id: 'w_spoon', word: 'spoon', prefix: 'sss', ending: 'poon', emoji: '🥄', blend: 'sp-' },
+        { id: 'w_spider', word: 'spider', prefix: 'sss', ending: 'pider', emoji: '🕷️', blend: 'sp-' },
+        { id: 'w_spot', word: 'spot', prefix: 'sss', ending: 'pot', emoji: '🐶', blend: 'sp-' },
+        { id: 'w_splash', word: 'splash', prefix: 'sss', ending: 'plash', emoji: '💦', blend: 'sp-' },
+        { id: 'w_spin', word: 'spin', prefix: 'sss', ending: 'pin', emoji: '🌀', blend: 'sp-' },
+        // sl-
+        { id: 'w_slide', word: 'slide', prefix: 'sss', ending: 'lide', emoji: '🛝', blend: 'sl-' },
+        { id: 'w_sleep', word: 'sleep', prefix: 'sss', ending: 'leep', emoji: '😴', blend: 'sl-' },
+        { id: 'w_slow', word: 'slow', prefix: 'sss', ending: 'low', emoji: '🐢', blend: 'sl-' },
+        { id: 'w_sled', word: 'sled', prefix: 'sss', ending: 'led', emoji: '🛷', blend: 'sl-' },
+        // sw-
+        { id: 'w_swim', word: 'swim', prefix: 'sss', ending: 'wim', emoji: '🏊', blend: 'sw-' },
+        { id: 'w_swing', word: 'swing', prefix: 'sss', ending: 'wing', emoji: '🎡', blend: 'sw-' },
+        { id: 'w_sweet', word: 'sweet', prefix: 'sss', ending: 'weet', emoji: '🍬', blend: 'sw-' },
+        // sk-/sc-
+        { id: 'w_sky', word: 'sky', prefix: 'sss', ending: 'ky', emoji: '🌤️', blend: 'sk-/sc-' },
+        { id: 'w_scarf', word: 'scarf', prefix: 'sss', ending: 'carf', emoji: '🧣', blend: 'sk-/sc-' },
+        { id: 'w_skip', word: 'skip', prefix: 'sss', ending: 'kip', emoji: '🏃', blend: 'sk-/sc-' },
+        { id: 'w_scooter', word: 'scooter', prefix: 'sss', ending: 'cooter', emoji: '🛴', blend: 'sk-/sc-' },
+        // sm-
+        { id: 'w_smile', word: 'smile', prefix: 'sss', ending: 'mile', emoji: '😊', blend: 'sm-' },
+        { id: 'w_small', word: 'small', prefix: 'sss', ending: 'mall', emoji: '🐭', blend: 'sm-' },
+        { id: 'w_smell', word: 'smell', prefix: 'sss', ending: 'mell', emoji: '🌸', blend: 'sm-' }
+      ];
+
+      const STICKER_CATALOG = [
+        { id: 'st01', emoji: '🦄', name: 'Unicorn' },
+        { id: 'st02', emoji: '🦋', name: 'Butterfly' },
+        { id: 'st03', emoji: '🌈', name: 'Rainbow' },
+        { id: 'st04', emoji: '🐍', name: 'Super Snake' },
+        { id: 'st05', emoji: '🐌', name: 'Speedy Snail' },
+        { id: 'st06', emoji: '🌟', name: 'Gold Star' },
+        { id: 'st07', emoji: '🧜‍♀️', name: 'Mermaid' },
+        { id: 'st08', emoji: '🧚', name: 'Fairy' },
+        { id: 'st09', emoji: '🐼', name: 'Panda' },
+        { id: 'st10', emoji: '🦊', name: 'Fox' },
+        { id: 'st11', emoji: '🐰', name: 'Bunny' },
+        { id: 'st12', emoji: '🐶', name: 'Puppy' },
+        { id: 'st13', emoji: '🐱', name: 'Kitten' },
+        { id: 'st14', emoji: '🦖', name: 'T-Rex' },
+        { id: 'st15', emoji: '🦕', name: 'Dino' },
+        { id: 'st16', emoji: '🐬', name: 'Dolphin' },
+        { id: 'st17', emoji: '🦩', name: 'Flamingo' },
+        { id: 'st18', emoji: '🐝', name: 'Bumblebee' },
+        { id: 'st19', emoji: '🐞', name: 'Ladybug' },
+        { id: 'st20', emoji: '🌸', name: 'Blossom' },
+        { id: 'st21', emoji: '🌻', name: 'Sunflower' },
+        { id: 'st22', emoji: '🍓', name: 'Strawberry' },
+        { id: 'st23', emoji: '🧁', name: 'Cupcake' },
+        { id: 'st24', emoji: '🍦', name: 'Ice Cream' },
+        { id: 'st25', emoji: '🚀', name: 'Rocket' },
+        { id: 'st26', emoji: '👑', name: 'Crown' },
+        { id: 'st27', emoji: '🎈', name: 'Balloon' },
+        { id: 'st28', emoji: '🎨', name: 'Painter' },
+        { id: 'st29', emoji: '🐉', name: 'Dragon' },
+        { id: 'st30', emoji: '🏆', name: 'Champion' }
+      ];
+
+      const CHEERS = [
+        'Awesome snake sound, {name}! 🐍🌟',
+        'Super stretching, {name}! 🎉',
+        'You nailed that "sss...", {name}! ⭐',
+        'Woohoo! Brilliant talking, {name}! 🦄',
+        'Way to go, {name}! So clear! 💚'
+      ];
+
+      // ===== Date Helpers =====
+      function getTodayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function addDaysToKey(dateKey, delta) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + delta);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+
+      function getMondayWeekKey(dateKey) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const dow = dt.getDay(); // 0=Sun..6=Sat
+        const diff = dow === 0 ? -6 : 1 - dow;
+        dt.setDate(dt.getDate() + diff);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+
+      function defaultSessionForNow() {
+        return new Date().getHours() < 14 ? 'morning' : 'evening';
+      }
+
+      // ===== Default State Factory =====
+      function createChildProfile(name, emoji) {
+        const today = getTodayKey();
+        const defaultDaily = ['w_snail', 'w_snake', 'w_star', 'w_spoon', 'w_slide'];
+        return {
+          id: 'child_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: name.trim() || 'Tali',
+          emoji: emoji || '🦄',
+          enabledWordIds: BUILTIN_WORDS.map(w => w.id),
+          customWords: [],
+          dailyPlans: {
+            [today]: defaultDaily
+          },
+          completions: {}, // { 'YYYY-MM-DD': { morning: { words: { w_id: reps }, doneWords: [], sessionDone: bool }, evening: {...} } }
+          claimedStickers: [],
+          repsGoal: 3
+        };
+      }
+
+      function createDefaultState() {
+        const tali = createChildProfile('Tali', '🦄');
+        return {
+          version: 1,
+          updatedAt: Date.now(),
+          activeChildId: tali.id,
+          children: [tali],
+          settings: {
+            voiceURI: '',
+            speechRate: 0.88,
+            stretchSec: 1.5,
+            sfxEnabled: true
+          }
+        };
+      }
+
+      // ===== App Runtime State =====
+      let state = loadState();
+      let currentSession = defaultSessionForNow(); // 'morning' | 'evening'
+      let activeWordIndex = 0;
+      let planFilterBlend = 'All';
+      let wordsFilterBlend = 'All';
+      let calendarViewDate = new Date();
+      let selectedNewChildAvatar = '🦋';
+      let stretchAnimFrame = null;
+      let isStretching = false;
+
+      // Camera & Wake Lock
+      let mediaStream = null;
+      let wakeLockSentinel = null;
+
+      // Firebase runtime
+      let fbApp = null;
+      let fbAuth = null;
+      let fbDb = null;
+      let fbUser = null;
+      let fbUnsubscribe = null;
+      let syncState = 'local'; // 'local' | 'signed_out' | 'syncing' | 'synced' | 'error'
+      let syncSaveTimer = null;
+
+      // Web Speech
+      let availableVoices = [];
+
+      // ===== Persistence =====
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.children) || parsed.children.length === 0) {
+            return createDefaultState();
+          }
+          parsed.settings = Object.assign({
+            voiceURI: '',
+            speechRate: 0.88,
+            stretchSec: 1.5,
+            sfxEnabled: true
+          }, parsed.settings || {});
+          if (!parsed.children.some(c => c.id === parsed.activeChildId)) {
+            parsed.activeChildId = parsed.children[0].id;
+          }
+          return parsed;
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState(pushToCloud = true) {
+        state.updatedAt = Date.now();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('LocalStorage save failed', e);
+        }
+        if (pushToCloud && fbUser && fbDb) {
+          scheduleCloudSave();
+        }
+      }
+
+      // ===== Active Child & Word Helpers =====
+      function getActiveChild() {
+        let c = state.children.find(ch => ch.id === state.activeChildId);
+        if (!c) {
+          c = state.children[0];
+          state.activeChildId = c.id;
+        }
+        if (!c.dailyPlans) c.dailyPlans = {};
+        if (!c.completions) c.completions = {};
+        if (!c.customWords) c.customWords = [];
+        if (!c.enabledWordIds) c.enabledWordIds = BUILTIN_WORDS.map(w => w.id);
+        if (!c.claimedStickers) c.claimedStickers = [];
+        if (!c.repsGoal) c.repsGoal = 3;
+        return c;
+      }
+
+      function getAllWordsForChild(child) {
+        return [...BUILTIN_WORDS, ...(child.customWords || [])];
+      }
+
+      function getWordById(child, wordId) {
+        return getAllWordsForChild(child).find(w => w.id === wordId) || null;
+      }
+
+      function getActivePoolWords(child) {
+        const enabledSet = new Set(child.enabledWordIds || []);
+        return getAllWordsForChild(child).filter(w => enabledSet.has(w.id));
+      }
+
+      function getConsecutiveDaysPicked(child, wordId, upToDateKey) {
+        // Count consecutive days ending yesterday (or today if already picked today)
+        let count = 0;
+        let checkKey = addDaysToKey(upToDateKey, -1);
+        for (let i = 0; i < 14; i++) {
+          const plan = child.dailyPlans[checkKey];
+          if (Array.isArray(plan) && plan.includes(wordId)) {
+            count++;
+            checkKey = addDaysToKey(checkKey, -1);
+          } else {
+            break;
+          }
+        }
+        const todayPlan = child.dailyPlans[upToDateKey];
+        if (Array.isArray(todayPlan) && todayPlan.includes(wordId)) {
+          count++;
+        }
+        return count;
+      }
+
+      function getTodayPlanIds(child) {
+        const today = getTodayKey();
+        if (!Array.isArray(child.dailyPlans[today]) || child.dailyPlans[today].length === 0) {
+          // Carry forward most recent plan or pick 5 fresh
+          const existingDates = Object.keys(child.dailyPlans).sort();
+          const lastDate = existingDates[existingDates.length - 1];
+          const poolIds = new Set(getActivePoolWords(child).map(w => w.id));
+          if (lastDate && Array.isArray(child.dailyPlans[lastDate]) && child.dailyPlans[lastDate].length > 0) {
+            const valid = child.dailyPlans[lastDate].filter(id => poolIds.has(id)).slice(0, 5);
+            if (valid.length > 0) {
+              child.dailyPlans[today] = valid;
+              saveState(false);
+              return valid;
+            }
+          }
+          pickFiveFreshForChild(child, false);
+        }
+        return child.dailyPlans[today];
+      }
+
+      function pickFiveFreshForChild(child, notify = true) {
+        const today = getTodayKey();
+        const pool = getActivePoolWords(child);
+        if (pool.length === 0) {
+          showToast('Enable at least one word in ⚙️ Words first!');
+          return;
+        }
+        // Prefer words with < 3 consecutive days and mix blends
+        const scored = pool.map(w => {
+          const consec = getConsecutiveDaysPicked(child, w.id, addDaysToKey(today, -1));
+          return { w, consec, rand: Math.random() };
+        });
+        scored.sort((a, b) => {
+          const aWarn = a.consec >= 2 ? 1 : 0;
+          const bWarn = b.consec >= 2 ? 1 : 0;
+          if (aWarn !== bWarn) return aWarn - bWarn;
+          return a.rand - b.rand;
+        });
+
+        const picked = [];
+        const usedBlends = new Set();
+        // First pass: variety of blends
+        for (const item of scored) {
+          if (picked.length >= 5) break;
+          if (!usedBlends.has(item.w.blend)) {
+            picked.push(item.w.id);
+            usedBlends.add(item.w.blend);
+          }
+        }
+        // Second pass: fill up to 5
+        for (const item of scored) {
+          if (picked.length >= 5) break;
+          if (!picked.includes(item.w.id)) {
+            picked.push(item.w.id);
+          }
+        }
+
+        child.dailyPlans[today] = picked;
+        activeWordIndex = 0;
+        saveState();
+        renderAll();
+        if (notify) showToast('🎲 Picked 5 fresh S-blend words!');
+      }
+
+      function getSessionRecord(child, dateKey, sessionName) {
+        if (!child.completions[dateKey]) {
+          child.completions[dateKey] = {};
+        }
+        if (!child.completions[dateKey][sessionName]) {
+          child.completions[dateKey][sessionName] = {
+            reps: {},
+            doneWords: [],
+            sessionDone: false
+          };
+        }
+        const rec = child.completions[dateKey][sessionName];
+        if (!rec.reps) rec.reps = {};
+        if (!Array.isArray(rec.doneWords)) rec.doneWords = [];
+        return rec;
+      }
+
+      function isDayPracticed(child, dateKey) {
+        const day = child.completions[dateKey];
+        if (!day) return false;
+        return Boolean(
+          (day.morning && day.morning.sessionDone) ||
+          (day.evening && day.evening.sessionDone)
+        );
+      }
+
+      // ===== Weekly Sticker Book Math =====
+      // 1 full sticker (2 halves) on 1st practice day of each Mon-Sun week
+      // 0.5 sticker (1 half) on each extra practice day that week
+      function computeStickerProgress(child) {
+        const weekCounts = {};
+        for (const dateKey of Object.keys(child.completions || {})) {
+          if (isDayPracticed(child, dateKey)) {
+            const wk = getMondayWeekKey(dateKey);
+            weekCounts[wk] = (weekCounts[wk] || 0) + 1;
+          }
+        }
+        let totalHalves = 0;
+        for (const wk of Object.keys(weekCounts)) {
+          const days = weekCounts[wk];
+          if (days >= 1) {
+            totalHalves += 2 + (days - 1) * 1;
+          }
+        }
+        const totalEarned = Math.min(STICKER_CATALOG.length, Math.floor(totalHalves / 2));
+        const hasHalfRemainder = (totalHalves % 2 === 1) && totalEarned < STICKER_CATALOG.length;
+        const claimed = (child.claimedStickers || []).length;
+        const readyToClaim = Math.max(0, totalEarned - claimed);
+        return { totalHalves, totalEarned, hasHalfRemainder, claimed, readyToClaim };
+      }
+
+      function computeStreaksAndStats(child) {
+        const practicedDays = Object.keys(child.completions || {})
+          .filter(k => isDayPracticed(child, k))
+          .sort();
+        const practicedSet = new Set(practicedDays);
+
+        let totalSessions = 0;
+        for (const k of Object.keys(child.completions || {})) {
+          const d = child.completions[k];
+          if (d?.morning?.sessionDone) totalSessions++;
+          if (d?.evening?.sessionDone) totalSessions++;
+        }
+
+        const today = getTodayKey();
+        let streak = 0;
+        let cursor = practicedSet.has(today) ? today : addDaysToKey(today, -1);
+        while (practicedSet.has(cursor)) {
+          streak++;
+          cursor = addDaysToKey(cursor, -1);
+        }
+
+        return {
+          streak,
+          totalSessions,
+          practiceDays: practicedDays.length
+        };
+      }
+
+      // ===== Web Audio SFX (Soft Tick / Chime) =====
+      let audioCtx = null;
+      function getAudioCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, dur, type = 'sine', gainVal = 0.08, delay = 0) {
+        if (!state.settings.sfxEnabled) return;
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur + 0.03);
+      }
+
+      function playTickSfx() { playTone(520, 0.08, 'sine', 0.05); }
+      function playFinishStretchSfx() {
+        playTone(587.33, 0.14, 'triangle', 0.09, 0);
+        playTone(880, 0.22, 'triangle', 0.1, 0.09);
+      }
+      function playCheerSfx() {
+        playTone(523.25, 0.14, 'triangle', 0.09, 0);
+        playTone(659.25, 0.14, 'triangle', 0.09, 0.1);
+        playTone(783.99, 0.18, 'triangle', 0.1, 0.2);
+        playTone(1046.5, 0.3, 'triangle', 0.11, 0.3);
+      }
+
+      // ===== Web Speech API =====
+      function scoreVoice(v) {
+        const lang = (v.lang || '').toLowerCase();
+        if (!lang.startsWith('en')) return -100;
+        let score = 0;
+        if (lang.includes('nz')) score += 40;
+        else if (lang.includes('au')) score += 38;
+        else if (lang.includes('gb')) score += 32;
+        else if (lang.includes('us')) score += 28;
+        else score += 10;
+
+        const name = (v.name || '').toLowerCase();
+        if (name.includes('enhanced') || name.includes('premium') || name.includes('natural')) score += 50;
+        if (name.includes('neural') || name.includes('online')) score += 35;
+        if (name.includes('google')) score += 22;
+        if (/(samantha|karen|moira|catherine|aria|jenny|libby|natasha|tessa|hayley)/i.test(name)) score += 20;
+        if (v.localService) score += 5;
+        return score;
+      }
+
+      function loadVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const list = window.speechSynthesis.getVoices() || [];
+        availableVoices = list
+          .filter(v => (v.lang || '').toLowerCase().startsWith('en'))
+          .sort((a, b) => scoreVoice(b) - scoreVoice(a));
+
+        if (!state.settings.voiceURI && availableVoices.length > 0) {
+          state.settings.voiceURI = availableVoices[0].voiceURI;
+        }
+        renderVoiceSelect();
+      }
+
+      function getSelectedVoice() {
+        if (!availableVoices.length) return null;
+        return availableVoices.find(v => v.voiceURI === state.settings.voiceURI) || availableVoices[0];
+      }
+
+      function speakText(text, rateOverride = null) {
+        if (!('speechSynthesis' in window)) {
+          showToast('Read Aloud is not supported in this browser.');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const voice = getSelectedVoice();
+        if (voice) u.voice = voice;
+        u.rate = rateOverride || state.settings.speechRate || 0.88;
+        u.pitch = 1.04;
+        window.speechSynthesis.speak(u);
+      }
+
+      function speakStretchedWord(wordObj) {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const voice = getSelectedVoice();
+        const baseRate = state.settings.speechRate || 0.88;
+
+        const u1 = new SpeechSynthesisUtterance('ssssss');
+        if (voice) u1.voice = voice;
+        u1.rate = Math.max(0.65, baseRate - 0.18);
+        u1.pitch = 1.04;
+
+        const u2 = new SpeechSynthesisUtterance(wordObj.word);
+        if (voice) u2.voice = voice;
+        u2.rate = baseRate;
+        u2.pitch = 1.04;
+
+        window.speechSynthesis.speak(u1);
+        window.speechSynthesis.speak(u2);
+      }
+
+      // ===== Confetti =====
+      const confettiCanvas = document.getElementById('confettiCanvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiRaf = null;
+
+      function launchConfetti(count = 70) {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        const colors = ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#38bdf8', '#a855f7'];
+        for (let i = 0; i < count; i++) {
+          confettiPieces.push({
+            x: window.innerWidth * (0.2 + Math.random() * 0.6),
+            y: window.innerHeight * 0.35,
+            vx: (Math.random() - 0.5) * 12,
+            vy: -Math.random() * 11 - 4,
+            size: 6 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vrot: (Math.random() - 0.5) * 12,
+            life: 1
+          });
+        }
+        if (!confettiRaf) animateConfetti();
+      }
+
+      function animateConfetti() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiPieces = confettiPieces.filter(p => p.life > 0 && p.y < confettiCanvas.height + 30);
+        for (const p of confettiPieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32;
+          p.rot += p.vrot;
+          p.life -= 0.012;
+          confettiCtx.save();
+          confettiCtx.globalAlpha = Math.max(0, p.life);
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rot * Math.PI) / 180);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          confettiCtx.restore();
+        }
+        if (confettiPieces.length > 0) {
+          confettiRaf = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiRaf = null;
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      // ===== Toast =====
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('cheerToast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      // ===== Camera & Wake Lock =====
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+          }
+        } catch (e) { /* optional */ }
+      }
+
+      function releaseWakeLock() {
+        if (wakeLockSentinel) {
+          wakeLockSentinel.release().catch(() => {});
+          wakeLockSentinel = null;
+        }
+      }
+
+      async function startCamera(targetVideoId) {
+        const vid = document.getElementById(targetVideoId);
+        try {
+          if (!mediaStream) {
+            mediaStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+              audio: false
+            });
+          }
+          vid.srcObject = mediaStream;
+          await vid.play();
+          if (targetVideoId === 'desktopVideo') {
+            vid.classList.add('active');
+            document.getElementById('desktopCamPlaceholder').style.display = 'none';
+            document.getElementById('desktopCamTip').style.display = 'block';
+            document.getElementById('desktopCamToggle').textContent = '⏹️ Stop Mirror';
+          } else {
+            document.getElementById('mobileCamFallback').style.display = 'none';
+          }
+          requestWakeLock();
+          return true;
+        } catch (err) {
+          if (targetVideoId === 'mobileVideo') {
+            document.getElementById('mobileCamFallback').style.display = 'flex';
+          } else {
+            showToast('Camera permission needed for Magic Mirror 🪞');
+          }
+          return false;
+        }
+      }
+
+      function stopCamera() {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+        const dv = document.getElementById('desktopVideo');
+        const mv = document.getElementById('mobileVideo');
+        dv.srcObject = null;
+        mv.srcObject = null;
+        dv.classList.remove('active');
+        document.getElementById('desktopCamPlaceholder').style.display = 'flex';
+        document.getElementById('desktopCamTip').style.display = 'none';
+        document.getElementById('desktopCamToggle').textContent = '📷 Start Mirror';
+        releaseWakeLock();
+      }
+
+      // ===== Mobile View Navigation =====
+      function setMobileView(view) {
+        document.body.setAttribute('data-mobile-view', view);
+        if (view === 'camera') {
+          startCamera('mobileVideo');
+        } else if (window.innerWidth <= 768) {
+          stopCamera();
+        }
+      }
+
+      // ===== Stretch the Snake Animation & Rep Completion =====
+      function resetSnakeBarUI() {
+        cancelAnimationFrame(stretchAnimFrame);
+        isStretching = false;
+        document.getElementById('sssPill').classList.remove('stretching');
+        document.getElementById('endingPill').classList.remove('go-now');
+        document.getElementById('snakeFill').style.width = '0%';
+        document.getElementById('snakeRunner').style.left = '0%';
+        document.getElementById('snakeStatusText').textContent = 'Tap "Stretch the Snake" and hold sss...';
+        document.getElementById('snakeStatusText').classList.remove('finish');
+
+        document.getElementById('hudSssPill').classList.remove('stretching');
+        document.getElementById('hudEndPill').classList.remove('go-now');
+        document.getElementById('hudSnakeFill').style.width = '0%';
+        document.getElementById('hudSnakeRunner').style.left = '0%';
+        document.getElementById('hudSnakeStatus').textContent = 'Tap Stretch to glide the snake!';
+      }
+
+      function runStretchCue() {
+        if (isStretching) return;
+        const child = getActiveChild();
+        const planIds = getTodayPlanIds(child);
+        const wordObj = getWordById(child, planIds[activeWordIndex]);
+        if (!wordObj) return;
+
+        isStretching = true;
+        playTickSfx();
+
+        const durationMs = Math.round((state.settings.stretchSec || 1.5) * 1000);
+        const startTime = performance.now();
+
+        document.getElementById('sssPill').classList.add('stretching');
+        document.getElementById('endingPill').classList.remove('go-now');
+        document.getElementById('snakeStatusText').textContent = 'Hold the snake sound... sssssssss... 🐍';
+        document.getElementById('snakeStatusText').classList.remove('finish');
+
+        document.getElementById('hudSssPill').classList.add('stretching');
+        document.getElementById('hudEndPill').classList.remove('go-now');
+        document.getElementById('hudSnakeStatus').textContent = 'Hold sssssssss... 🐍';
+
+        function step(now) {
+          const pct = Math.min(1, (now - startTime) / durationMs);
+          const pctStr = (pct * 100).toFixed(1) + '%';
+          document.getElementById('snakeFill').style.width = pctStr;
+          document.getElementById('snakeRunner').style.left = pctStr;
+          document.getElementById('hudSnakeFill').style.width = pctStr;
+          document.getElementById('hudSnakeRunner').style.left = pctStr;
+
+          if (pct < 1) {
+            stretchAnimFrame = requestAnimationFrame(step);
+          } else {
+            isStretching = false;
+            document.getElementById('sssPill').classList.remove('stretching');
+            document.getElementById('endingPill').classList.add('go-now');
+            document.getElementById('snakeStatusText').textContent = `NOW SAY "...${wordObj.ending}"! (${wordObj.word}!) 🎉`;
+            document.getElementById('snakeStatusText').classList.add('finish');
+
+            document.getElementById('hudSssPill').classList.remove('stretching');
+            document.getElementById('hudEndPill').classList.add('go-now');
+            document.getElementById('hudSnakeStatus').textContent = `NOW SAY "...${wordObj.ending}"! 🎉`;
+
+            playFinishStretchSfx();
+            incrementRepForActiveWord();
+          }
+        }
+        stretchAnimFrame = requestAnimationFrame(step);
+      }
+
+      function incrementRepForActiveWord(markCompleteDirectly = false) {
+        const child = getActiveChild();
+        const today = getTodayKey();
+        const planIds = getTodayPlanIds(child);
+        const wordId = planIds[activeWordIndex];
+        if (!wordId) return;
+
+        const rec = getSessionRecord(child, today, currentSession);
+        const goal = child.repsGoal || 3;
+        const prev = rec.reps[wordId] || 0;
+        const next = markCompleteDirectly ? goal : Math.min(goal, prev + 1);
+        rec.reps[wordId] = next;
+
+        const ring = document.getElementById('heroEmojiRing');
+        ring.classList.remove('bounce');
+        void ring.offsetWidth;
+        ring.classList.add('bounce');
+
+        const wasDone = rec.doneWords.includes(wordId);
+        if (next >= goal && !wasDone) {
+          rec.doneWords.push(wordId);
+          const cheer = CHEERS[Math.floor(Math.random() * CHEERS.length)].replace('{name}', child.name);
+          showToast(cheer);
+          playCheerSfx();
+          launchConfetti(65);
+        }
+
+        // Check if entire session is now complete
+        const allDone = planIds.length > 0 && planIds.every(id => rec.doneWords.includes(id));
+        if (allDone && !rec.sessionDone) {
+          rec.sessionDone = true;
+          setTimeout(() => {
+            showToast(`🏆 ${currentSession === 'morning' ? 'Morning' : 'Evening'} session complete! Check 🌟 Stickers!`);
+            launchConfetti(110);
+            playCheerSfx();
+          }, 500);
+        }
+
+        saveState();
+        renderAll();
+      }
+
+      function resetActiveWordReps() {
+        const child = getActiveChild();
+        const today = getTodayKey();
+        const planIds = getTodayPlanIds(child);
+        const wordId = planIds[activeWordIndex];
+        if (!wordId) return;
+
+        const rec = getSessionRecord(child, today, currentSession);
+        rec.reps[wordId] = 0;
+        rec.doneWords = rec.doneWords.filter(id => id !== wordId);
+        rec.sessionDone = false;
+        resetSnakeBarUI();
+        saveState();
+        renderAll();
+      }
+
+      // ===== Rendering =====
+      function renderAll() {
+        renderHeader();
+        renderTodayWordList();
+        renderActiveWordPractice();
+      }
+
+      function renderHeader() {
+        const child = getActiveChild();
+        document.getElementById('activeChildEmoji').textContent = child.emoji;
+        document.getElementById('activeChildName').textContent = child.name;
+
+        document.getElementById('btnMorning').classList.toggle('active', currentSession === 'morning');
+        document.getElementById('btnEvening').classList.toggle('active', currentSession === 'evening');
+
+        const stickerProg = computeStickerProgress(child);
+        document.getElementById('stickerBadgeDot').classList.toggle('visible', stickerProg.readyToClaim > 0);
+
+        const dot = document.getElementById('headerSyncDot');
+        dot.className = 'sync-dot ' + (syncState === 'synced' ? 'synced' : syncState === 'syncing' ? 'syncing' : syncState === 'error' ? 'error' : '');
+
+        renderChildDropdown();
+      }
+
+      function renderChildDropdown() {
+        const dd = document.getElementById('childDropdown');
+        const activeId = state.activeChildId;
+        let html = state.children.map(c => `
+          <button class="child-option ${c.id === activeId ? 'active' : ''}" data-switch-child="${c.id}" type="button">
+            <span>${c.emoji} ${escapeHtml(c.name)}</span>
+            ${c.id === activeId ? '<span>✓</span>' : ''}
+          </button>
+        `).join('');
+        html += `<div class="dropdown-divider"></div>
+          <button class="child-option" id="openProfilesFromDropdown" type="button">
+            <span>➕ Add / Manage Profiles</span>
+          </button>`;
+        dd.innerHTML = html;
+
+        dd.querySelectorAll('[data-switch-child]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeChildId = btn.dataset.switchChild;
+            activeWordIndex = 0;
+            dd.classList.remove('open');
+            resetSnakeBarUI();
+            saveState();
+            renderAll();
+          });
+        });
+
+        const manageBtn = document.getElementById('openProfilesFromDropdown');
+        if (manageBtn) {
+          manageBtn.addEventListener('click', () => {
+            dd.classList.remove('open');
+            openProfilesModal();
+          });
+        }
+      }
+
+      function renderTodayWordList() {
+        const child = getActiveChild();
+        const today = getTodayKey();
+        const planIds = getTodayPlanIds(child);
+        if (activeWordIndex >= planIds.length) activeWordIndex = Math.max(0, planIds.length - 1);
+
+        const rec = getSessionRecord(child, today, currentSession);
+        const doneCount = planIds.filter(id => rec.doneWords.includes(id)).length;
+
+        document.getElementById('todayListHeading').textContent =
+          currentSession === 'morning' ? '☀️ Morning Words' : '🌙 Evening Words';
+        const pill = document.getElementById('sessionProgressPill');
+        pill.textContent = `${doneCount} / ${planIds.length} done`;
+        pill.classList.toggle('done', planIds.length > 0 && doneCount === planIds.length);
+
+        const container = document.getElementById('todayWordList');
+        if (planIds.length === 0) {
+          container.innerHTML = `<p class="muted-note">No words picked yet. Tap "🎲 Pick 5 Fresh!" below.</p>`;
+          return;
+        }
+
+        const goal = child.repsGoal || 3;
+        container.innerHTML = planIds.map((id, idx) => {
+          const w = getWordById(child, id);
+          if (!w) return '';
+          const reps = rec.reps[id] || 0;
+          const isDone = rec.doneWords.includes(id);
+          const isActive = idx === activeWordIndex;
+          const consec = getConsecutiveDaysPicked(child, id, today);
+          return `
+            <button class="word-list-item ${isActive ? 'active' : ''} ${isDone ? 'completed' : ''}" data-select-word-idx="${idx}" type="button">
+              <div class="wli-left">
+                <div class="wli-emoji">${w.emoji}</div>
+                <div class="wli-info">
+                  <div class="wli-word">
+                    <span>${escapeHtml(w.word)}</span>
+                    ${consec >= 3 ? `<span class="streak-warn-badge">⚠️ ${consec}d</span>` : ''}
+                  </div>
+                  <div class="wli-split">${escapeHtml(w.prefix)}... + ${escapeHtml(w.ending)} • ${reps}/${goal}</div>
+                </div>
+              </div>
+              <div class="wli-right">
+                <span class="blend-chip">${escapeHtml(w.blend)}</span>
+                <span class="check-circle">${isDone ? '✓' : ''}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-select-word-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeWordIndex = Number(btn.dataset.selectWordIdx);
+            resetSnakeBarUI();
+            renderAll();
+            if (window.innerWidth <= 768) {
+              setMobileView('detail');
+            }
+          });
+        });
+      }
+
+      function renderActiveWordPractice() {
+        const child = getActiveChild();
+        const today = getTodayKey();
+        const planIds = getTodayPlanIds(child);
+        const wordId = planIds[activeWordIndex];
+        const w = getWordById(child, wordId);
+        if (!w) return;
+
+        const rec = getSessionRecord(child, today, currentSession);
+        const goal = child.repsGoal || 3;
+        const reps = rec.reps[wordId] || 0;
+
+        document.getElementById('mobileSessionLabel').textContent =
+          currentSession === 'morning' ? '☀️ Morning' : '🌙 Evening';
+        document.getElementById('wordCounterPill').textContent =
+          `Word ${activeWordIndex + 1} of ${planIds.length} • ${w.blend}`;
+        document.getElementById('repGoalValue').textContent = goal;
+        document.getElementById('heroEmojiRing').textContent = w.emoji;
+        document.getElementById('sssText').textContent = w.prefix + '...';
+        document.getElementById('endingPill').textContent = w.ending;
+        document.getElementById('fullWordLabel').textContent = w.word;
+
+        // Rep dots
+        const dotsHtml = Array.from({ length: goal }, (_, i) => {
+          const filled = i < reps;
+          return `<div class="rep-dot ${filled ? 'filled' : ''}">${filled ? '★' : i + 1}</div>`;
+        }).join('');
+        document.getElementById('repDotsRow').innerHTML = dotsHtml;
+        document.getElementById('repHelperText').textContent =
+          reps >= goal ? `All ${goal} tries done! Great job! 🎉` : `${reps} of ${goal} tries completed`;
+
+        // Prev / Next buttons
+        document.getElementById('btnPrevWord').disabled = activeWordIndex === 0;
+        const isLast = activeWordIndex >= planIds.length - 1;
+        document.getElementById('btnNextWord').textContent = isLast ? 'All Done! 🌟' : 'Next Word →';
+
+        // Mobile Camera HUD Sync
+        document.getElementById('hudEmoji').textContent = w.emoji;
+        document.getElementById('hudWordTitle').textContent = w.word;
+        document.getElementById('hudWordSub').textContent = `Word ${activeWordIndex + 1} of ${planIds.length}`;
+        document.getElementById('hudSssPill').textContent = `🐍 ${w.prefix}...`;
+        document.getElementById('hudEndPill').textContent = w.ending;
+        document.getElementById('hudRepsRow').innerHTML = Array.from({ length: goal }, (_, i) => {
+          const filled = i < reps;
+          return `<div class="hud-rep-dot ${filled ? 'filled' : ''}">${filled ? '★' : i + 1}</div>`;
+        }).join('');
+        document.getElementById('hudNextDoneBtn').textContent = isLast ? 'Done ✓' : 'Next →';
+      }
+
+      // ===== Modal: Daily Plan =====
+      function openPlanModal() {
+        renderPlanModal();
+        openModal('modalPlan');
+      }
+
+      function renderPlanModal() {
+        const child = getActiveChild();
+        const today = getTodayKey();
+        const planIds = getTodayPlanIds(child);
+        const pool = getActivePoolWords(child);
+
+        document.getElementById('planSelectedCount').textContent = `Selected: ${planIds.length} / 5`;
+
+        const filterEl = document.getElementById('planBlendFilters');
+        filterEl.innerHTML = BLEND_GROUPS.map(g => `
+          <button class="filter-pill ${planFilterBlend === g ? 'active' : ''}" data-plan-blend="${g}" type="button">${g}</button>
+        `).join('');
+        filterEl.querySelectorAll('[data-plan-blend]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            planFilterBlend = btn.dataset.planBlend;
+            renderPlanModal();
+          });
+        });
+
+        const filtered = planFilterBlend === 'All' ? pool : pool.filter(w => w.blend === planFilterBlend);
+        const grid = document.getElementById('planWordGrid');
+        grid.innerHTML = filtered.map(w => {
+          const isSelected = planIds.includes(w.id);
+          const consec = getConsecutiveDaysPicked(child, w.id, today);
+          return `
+            <button class="picker-item ${isSelected ? 'selected' : ''}" data-toggle-plan="${w.id}" type="button">
+              <span class="picker-emoji">${w.emoji}</span>
+              <div style="min-width:0;">
+                <div style="font-weight:800;font-size:0.94rem;">${escapeHtml(w.word)}</div>
+                <div style="font-size:0.76rem;color:var(--text-muted);">${escapeHtml(w.prefix)}... + ${escapeHtml(w.ending)}</div>
+                ${consec >= 3 ? `<span class="streak-warn-badge" style="margin-top:3px;display:inline-block;">⚠️ ${consec} days in a row</span>` : ''}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-toggle-plan]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.togglePlan;
+            const current = [...getTodayPlanIds(child)];
+            const idx = current.indexOf(id);
+            if (idx >= 0) {
+              if (current.length <= 1) {
+                showToast('Keep at least 1 word in today\'s plan!');
+                return;
+              }
+              current.splice(idx, 1);
+            } else {
+              if (current.length >= 5) {
+                showToast('Up to 5 words per day! Tap a selected word to swap.');
+                return;
+              }
+              current.push(id);
+            }
+            child.dailyPlans[today] = current;
+            if (activeWordIndex >= current.length) activeWordIndex = 0;
+            saveState();
+            renderPlanModal();
+            renderAll();
+          });
+        });
+      }
+
+      // ===== Modal: Words Manager =====
+      function openWordsModal() {
+        renderWordsModal();
+        openModal('modalWords');
+      }
+
+      function renderWordsModal() {
+        const child = getActiveChild();
+        const enabledSet = new Set(child.enabledWordIds || []);
+        const allWords = getAllWordsForChild(child);
+
+        // Quick emojis for custom word
+        const eq = document.getElementById('customWordEmojiQuick');
+        const curEmoji = document.getElementById('cwEmoji').value;
+        eq.innerHTML = CUSTOM_WORD_EMOJIS.map(em => `
+          <button class="emoji-chip ${curEmoji === em ? 'selected' : ''}" data-cw-emoji="${em}" type="button">${em}</button>
+        `).join('');
+        eq.querySelectorAll('[data-cw-emoji]').forEach(b => {
+          b.addEventListener('click', () => {
+            document.getElementById('cwEmoji').value = b.dataset.cwEmoji;
+            renderWordsModal();
+          });
+        });
+
+        const filterEl = document.getElementById('wordsBlendFilters');
+        filterEl.innerHTML = BLEND_GROUPS.map(g => `
+          <button class="filter-pill ${wordsFilterBlend === g ? 'active' : ''}" data-words-blend="${g}" type="button">${g}</button>
+        `).join('');
+        filterEl.querySelectorAll('[data-words-blend]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            wordsFilterBlend = btn.dataset.wordsBlend;
+            renderWordsModal();
+          });
+        });
+
+        const filtered = wordsFilterBlend === 'All' ? allWords : allWords.filter(w => w.blend === wordsFilterBlend);
+        const grid = document.getElementById('wordsManagerGrid');
+        grid.innerHTML = filtered.map(w => {
+          const enabled = enabledSet.has(w.id);
+          const isCustom = (child.customWords || []).some(cw => cw.id === w.id);
+          return `
+            <div class="picker-item ${enabled ? 'selected' : 'disabled-pool'}" style="flex-direction:column;align-items:stretch;gap:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                  <span class="picker-emoji">${w.emoji}</span>
+                  <div>
+                    <div style="font-weight:800;font-size:0.92rem;">${escapeHtml(w.word)}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(w.prefix)}...+${escapeHtml(w.ending)} (${escapeHtml(w.blend)})</div>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-sm ${enabled ? 'btn-soft' : 'btn-outline'}" data-toggle-pool="${w.id}" type="button">
+                  ${enabled ? '✓ In Pool' : '+ Enable'}
+                </button>
+                ${isCustom ? `<span class="inline-confirm" data-del-cw-wrap="${w.id}">
+                  <button class="btn btn-danger-soft btn-sm" data-del-cw-init="${w.id}" type="button">Delete</button>
+                </span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-toggle-pool]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.togglePool;
+            const list = [...(child.enabledWordIds || [])];
+            const idx = list.indexOf(id);
+            if (idx >= 0) {
+              if (list.length <= 1) {
+                showToast('Keep at least 1 word active!');
+                return;
+              }
+              list.splice(idx, 1);
+            } else {
+              list.push(id);
+            }
+            child.enabledWordIds = list;
+            saveState();
+            renderWordsModal();
+            renderAll();
+          });
+        });
+
+        grid.querySelectorAll('[data-del-cw-init]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delCwInit;
+            const wrap = grid.querySelector(`[data-del-cw-wrap="${id}"]`);
+            if (!wrap) return;
+            wrap.innerHTML = `
+              <button class="btn btn-danger btn-sm" data-del-cw-confirm="${id}" type="button">Confirm Delete</button>
+              <button class="btn btn-outline btn-sm" data-del-cw-cancel="${id}" type="button">Cancel</button>
+            `;
+            wrap.querySelector('[data-del-cw-confirm]').addEventListener('click', () => {
+              child.customWords = child.customWords.filter(cw => cw.id !== id);
+              child.enabledWordIds = child.enabledWordIds.filter(eid => eid !== id);
+              const today = getTodayKey();
+              if (child.dailyPlans[today]) {
+                child.dailyPlans[today] = child.dailyPlans[today].filter(pid => pid !== id);
+              }
+              saveState();
+              renderWordsModal();
+              renderAll();
+            });
+            wrap.querySelector('[data-del-cw-cancel]').addEventListener('click', () => {
+              renderWordsModal();
+            });
+          });
+        });
+      }
+
+      // ===== Modal: Stickers =====
+      function openStickersModal() {
+        renderStickersModal();
+        openModal('modalStickers');
+      }
+
+      function renderStickersModal() {
+        const child = getActiveChild();
+        const prog = computeStickerProgress(child);
+
+        document.getElementById('stickerStatsHeadline').textContent =
+          `${prog.claimed} / ${STICKER_CATALOG.length} Stickers Collected` +
+          (prog.hasHalfRemainder ? ' (+ ½ toward next!)' : '');
+
+        const claimBtn = document.getElementById('btnClaimSticker');
+        if (prog.readyToClaim > 0) {
+          claimBtn.style.display = 'inline-flex';
+          claimBtn.textContent = `🎁 Claim New Sticker! (${prog.readyToClaim} ready)`;
+        } else {
+          claimBtn.style.display = 'none';
+        }
+
+        const claimedSet = new Set(child.claimedStickers || []);
+        document.getElementById('stickerGrid').innerHTML = STICKER_CATALOG.map(st => {
+          const unlocked = claimedSet.has(st.id);
+          return `
+            <div class="sticker-slot ${unlocked ? 'unlocked' : 'locked'}">
+              <div class="s-emoji">${st.emoji}</div>
+              <div class="s-name">${unlocked ? st.name : '???'}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function claimNextSticker() {
+        const child = getActiveChild();
+        const prog = computeStickerProgress(child);
+        if (prog.readyToClaim <= 0) return;
+
+        const claimedSet = new Set(child.claimedStickers || []);
+        const locked = STICKER_CATALOG.filter(st => !claimedSet.has(st.id));
+        if (locked.length === 0) return;
+
+        const nextSticker = locked[Math.floor(Math.random() * locked.length)];
+        child.claimedStickers.push(nextSticker.id);
+        saveState();
+        playCheerSfx();
+        launchConfetti(90);
+        showToast(`🎁 Unlocked ${nextSticker.emoji} ${nextSticker.name}!`);
+        renderStickersModal();
+        renderHeader();
+      }
+
+      // ===== Modal: Progress Calendar =====
+      function openProgressModal() {
+        calendarViewDate = new Date();
+        renderProgressModal();
+        openModal('modalProgress');
+      }
+
+      function renderProgressModal() {
+        const child = getActiveChild();
+        const stats = computeStreaksAndStats(child);
+        document.getElementById('statCurrentStreak').textContent = stats.streak;
+        document.getElementById('statTotalSessions').textContent = stats.totalSessions;
+        document.getElementById('statPracticeDays').textContent = stats.practiceDays;
+
+        const year = calendarViewDate.getFullYear();
+        const month = calendarViewDate.getMonth();
+        const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        document.getElementById('calMonthTitle').textContent = `${monthNames[month]} ${year}`;
+
+        const firstDay = new Date(year, month, 1);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        // Mon=0 .. Sun=6
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const todayKey = getTodayKey();
+
+        let html = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+        for (let i = 0; i < startOffset; i++) {
+          html += `<div class="cal-day empty"></div>`;
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const rec = child.completions[key];
+          const mDone = Boolean(rec?.morning?.sessionDone);
+          const eDone = Boolean(rec?.evening?.sessionDone);
+          let cls = 'cal-day';
+          let icon = '';
+          if (mDone && eDone) { cls += ' has-both'; icon = '🌟'; }
+          else if (mDone) { cls += ' has-one'; icon = '☀️'; }
+          else if (eDone) { cls += ' has-one'; icon = '🌙'; }
+          if (key === todayKey) cls += ' today';
+          html += `<div class="${cls}"><span>${day}</span><span style="font-size:0.85rem;min-height:16px;">${icon}</span></div>`;
+        }
+        document.getElementById('calGrid').innerHTML = html;
+      }
+
+      // ===== Modal: Voice =====
+      function renderVoiceSelect() {
+        const sel = document.getElementById('voiceSelect');
+        if (!sel) return;
+        if (availableVoices.length === 0) {
+          sel.innerHTML = `<option value="">Default System Voice</option>`;
+          return;
+        }
+        sel.innerHTML = availableVoices.map(v => `
+          <option value="${escapeHtml(v.voiceURI)}" ${v.voiceURI === state.settings.voiceURI ? 'selected' : ''}>
+            ${escapeHtml(v.name)} (${escapeHtml(v.lang)})
+          </option>
+        `).join('');
+      }
+
+      function openVoiceModal() {
+        loadVoices();
+        document.getElementById('speechRateRange').value = state.settings.speechRate || 0.88;
+        document.getElementById('speechRateVal').textContent = (state.settings.speechRate || 0.88).toFixed(2) + 'x';
+        document.getElementById('stretchSecRange').value = state.settings.stretchSec || 1.5;
+        document.getElementById('stretchSecVal').textContent = (state.settings.stretchSec || 1.5).toFixed(1) + 's';
+        document.getElementById('sfxToggle').checked = state.settings.sfxEnabled !== false;
+        openModal('modalVoice');
+      }
+
+      // ===== Modal: Profiles =====
+      function openProfilesModal() {
+        renderProfilesModal();
+        openModal('modalProfiles');
+      }
+
+      function renderProfilesModal() {
+        const picker = document.getElementById('childAvatarPicker');
+        picker.innerHTML = AVATAR_CHOICES.map(em => `
+          <button class="emoji-chip ${selectedNewChildAvatar === em ? 'selected' : ''}" data-pick-avatar="${em}" type="button">${em}</button>
+        `).join('');
+        picker.querySelectorAll('[data-pick-avatar]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedNewChildAvatar = btn.dataset.pickAvatar;
+            renderProfilesModal();
+          });
+        });
+
+        const list = document.getElementById('profilesList');
+        list.innerHTML = state.children.map(c => {
+          const stats = computeStreaksAndStats(c);
+          const canDelete = state.children.length > 1;
+          return `
+            <div class="sync-card-box" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:1.8rem;">${c.emoji}</span>
+                <div>
+                  <div style="font-weight:800;">${escapeHtml(c.name)} ${c.id === state.activeChildId ? '<span class="blend-chip">Active</span>' : ''}</div>
+                  <div class="muted-note">🔥 ${stats.streak}d streak • 🌟 ${(c.claimedStickers || []).length} stickers</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                ${c.id !== state.activeChildId ? `<button class="btn btn-soft btn-sm" data-prof-switch="${c.id}" type="button">Switch</button>` : ''}
+                ${canDelete ? `<span class="inline-confirm" data-del-child-wrap="${c.id}">
+                  <button class="btn btn-danger-soft btn-sm" data-del-child-init="${c.id}" type="button">Delete</button>
+                </span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-prof-switch]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeChildId = btn.dataset.profSwitch;
+            activeWordIndex = 0;
+            saveState();
+            renderProfilesModal();
+            renderAll();
+          });
+        });
+
+        list.querySelectorAll('[data-del-child-init]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delChildInit;
+            const wrap = list.querySelector(`[data-del-child-wrap="${id}"]`);
+            if (!wrap) return;
+            wrap.innerHTML = `
+              <button class="btn btn-danger btn-sm" data-del-child-confirm="${id}" type="button">Confirm Delete</button>
+              <button class="btn btn-outline btn-sm" data-del-child-cancel="${id}" type="button">Cancel</button>
+            `;
+            wrap.querySelector('[data-del-child-confirm]').addEventListener('click', () => {
+              state.children = state.children.filter(c => c.id !== id);
+              if (state.activeChildId === id) {
+                state.activeChildId = state.children[0].id;
+              }
+              activeWordIndex = 0;
+              saveState();
+              renderProfilesModal();
+              renderAll();
+              showToast('Profile removed.');
+            });
+            wrap.querySelector('[data-del-child-cancel]').addEventListener('click', () => {
+              renderProfilesModal();
+            });
+          });
+        });
+      }
+
+      // ===== Firebase Cloud Sync =====
+      function initFirebase() {
+        const cfg = window.FIREBASE_CONFIG;
+        if (!cfg || !cfg.apiKey || !window.firebase) {
+          syncState = 'local';
+          renderHeader();
+          return;
+        }
+        try {
+          fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(cfg);
+          fbAuth = firebase.auth();
+          fbDb = firebase.firestore();
+          fbDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+
+          syncState = 'signed_out';
+          fbAuth.onAuthStateChanged(user => {
+            fbUser = user || null;
+            if (fbUnsubscribe) { fbUnsubscribe(); fbUnsubscribe = null; }
+            if (fbUser) {
+              syncState = 'syncing';
+              renderHeader();
+              renderSyncModal();
+              attachCloudListener();
+            } else {
+              syncState = 'signed_out';
+              renderHeader();
+              renderSyncModal();
+            }
+          });
+        } catch (err) {
+          console.warn('Firebase init error:', err);
+          syncState = 'local';
+          renderHeader();
+        }
+      }
+
+      function getCloudDocRef() {
+        if (!fbDb || !fbUser) return null;
+        return fbDb.collection('users').doc(fbUser.uid).collection('apps').doc('soundbuddy');
+      }
+
+      function attachCloudListener() {
+        const ref = getCloudDocRef();
+        if (!ref) return;
+        fbUnsubscribe = ref.onSnapshot(snap => {
+          if (snap.exists) {
+            const cloudData = snap.data();
+            if (cloudData && cloudData.state && (cloudData.state.updatedAt || 0) > (state.updatedAt || 0)) {
+              state = cloudData.state;
+              saveState(false);
+              renderAll();
+            }
+            syncState = 'synced';
+          } else {
+            // First sign-in: upload current local state
+            saveToCloudNow();
+          }
+          renderHeader();
+          renderSyncModal();
+        }, err => {
+          console.warn('Firestore snapshot error', err);
+          syncState = 'error';
+          renderHeader();
+          renderSyncModal();
+        });
+      }
+
+      function scheduleCloudSave() {
+        clearTimeout(syncSaveTimer);
+        syncState = 'syncing';
+        renderHeader();
+        syncSaveTimer = setTimeout(saveToCloudNow, 700);
+      }
+
+      async function saveToCloudNow() {
+        const ref = getCloudDocRef();
+        if (!ref) return;
+        try {
+          syncState = 'syncing';
+          renderHeader();
+          await ref.set({
+            state,
+            updatedAt: state.updatedAt || Date.now(),
+            app: 'soundbuddy'
+          });
+          syncState = 'synced';
+        } catch (err) {
+          console.warn('Cloud save failed:', err);
+          syncState = 'error';
+        }
+        renderHeader();
+        renderSyncModal();
+      }
+
+      function mergeStates(localSt, cloudSt) {
+        if (!cloudSt || !Array.isArray(cloudSt.children)) return localSt;
+        const merged = JSON.parse(JSON.stringify(localSt));
+        const byNameOrId = new Map();
+        merged.children.forEach(c => byNameOrId.set(c.id, c));
+
+        for (const cc of cloudSt.children) {
+          let target = byNameOrId.get(cc.id) || merged.children.find(lc => lc.name.toLowerCase() === cc.name.toLowerCase());
+          if (!target) {
+            merged.children.push(JSON.parse(JSON.stringify(cc)));
+          } else {
+            // Merge custom words
+            const cwIds = new Set((target.customWords || []).map(w => w.id));
+            (cc.customWords || []).forEach(w => { if (!cwIds.has(w.id)) target.customWords.push(w); });
+            // Merge enabled words
+            target.enabledWordIds = Array.from(new Set([...(target.enabledWordIds || []), ...(cc.enabledWordIds || [])]));
+            // Merge daily plans
+            target.dailyPlans = Object.assign({}, cc.dailyPlans || {}, target.dailyPlans || {});
+            // Merge stickers
+            target.claimedStickers = Array.from(new Set([...(target.claimedStickers || []), ...(cc.claimedStickers || [])]));
+            // Merge completions
+            target.completions = target.completions || {};
+            for (const [dk, dayObj] of Object.entries(cc.completions || {})) {
+              if (!target.completions[dk]) {
+                target.completions[dk] = JSON.parse(JSON.stringify(dayObj));
+              } else {
+                for (const sess of ['morning', 'evening']) {
+                  if (!dayObj[sess]) continue;
+                  const lSess = target.completions[dk][sess] || { reps: {}, doneWords: [], sessionDone: false };
+                  const cSess = dayObj[sess];
+                  const mergedReps = Object.assign({}, lSess.reps || {});
+                  for (const [wid, val] of Object.entries(cSess.reps || {})) {
+                    mergedReps[wid] = Math.max(mergedReps[wid] || 0, val || 0);
+                  }
+                  target.completions[dk][sess] = {
+                    reps: mergedReps,
+                    doneWords: Array.from(new Set([...(lSess.doneWords || []), ...(cSess.doneWords || [])])),
+                    sessionDone: Boolean(lSess.sessionDone || cSess.sessionDone)
+                  };
+                }
+              }
+            }
+          }
+        }
+        merged.updatedAt = Date.now();
+        return merged;
+      }
+
+      async function mergeLocalAndCloud() {
+        const ref = getCloudDocRef();
+        if (!ref) return;
+        try {
+          syncState = 'syncing';
+          renderHeader();
+          const snap = await ref.get();
+          const cloudSt = snap.exists ? snap.data().state : null;
+          state = mergeStates(state, cloudSt);
+          saveState(false);
+          await saveToCloudNow();
+          renderAll();
+          showToast('🔄 Merged Local & Cloud data!');
+        } catch (err) {
+          syncState = 'error';
+          showToast('Merge failed. Check connection.');
+          renderHeader();
+        }
+      }
+
+      function openSyncModal() {
+        renderSyncModal();
+        openModal('modalSync');
+      }
+
+      function renderSyncModal() {
+        const titleEl = document.getElementById('syncStatusTitle');
+        const detailEl = document.getElementById('syncStatusDetail');
+        const authActions = document.getElementById('syncAuthActions');
+        const migBox = document.getElementById('syncMigrationBox');
+
+        if (!fbAuth) {
+          titleEl.textContent = 'Local Only Mode';
+          detailEl.textContent = 'No firebase-config.js found. Progress is saved safely on this device.';
+          authActions.innerHTML = '';
+          migBox.style.display = 'none';
+          return;
+        }
+
+        if (fbUser) {
+          titleEl.textContent = syncState === 'synced' ? '☁️ Synced with Google' : syncState === 'syncing' ? '⏳ Syncing...' : '⚠️ Sync Issue';
+          detailEl.textContent = `Signed in as ${fbUser.email || fbUser.displayName || 'Google User'}`;
+          authActions.innerHTML = `<button id="btnGoogleSignOut" class="btn btn-outline btn-sm" type="button">Sign Out</button>`;
+          migBox.style.display = 'flex';
+          document.getElementById('btnGoogleSignOut').addEventListener('click', () => {
+            fbAuth.signOut();
+          });
+        } else {
+          titleEl.textContent = 'Cloud Sync Ready (Signed Out)';
+          detailEl.textContent = 'Sign in with Google to sync SoundBuddy across devices.';
+          authActions.innerHTML = `<button id="btnGoogleSignIn" class="btn btn-primary btn-sm" type="button">Sign in with Google</button>`;
+          migBox.style.display = 'none';
+          document.getElementById('btnGoogleSignIn').addEventListener('click', () => {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            fbAuth.signInWithPopup(provider).catch(err => {
+              showToast('Sign-in cancelled or blocked: ' + (err.message || ''));
+            });
+          });
+        }
+      }
+
+      // ===== Modal Helpers =====
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ===== Wire Up Events =====
+      function bindEvents() {
+        // Child dropdown toggle
+        const pillBtn = document.getElementById('childPillBtn');
+        const dd = document.getElementById('childDropdown');
+        pillBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          dd.classList.toggle('open');
+        });
+        document.addEventListener('click', () => dd.classList.remove('open'));
+
+        // Session toggles
+        document.getElementById('btnMorning').addEventListener('click', () => {
+          currentSession = 'morning';
+          resetSnakeBarUI();
+          renderAll();
+        });
+        document.getElementById('btnEvening').addEventListener('click', () => {
+          currentSession = 'evening';
+          resetSnakeBarUI();
+          renderAll();
+        });
+
+        // Header modals
+        document.getElementById('btnPlan').addEventListener('click', openPlanModal);
+        document.getElementById('btnWords').addEventListener('click', openWordsModal);
+        document.getElementById('btnStickers').addEventListener('click', openStickersModal);
+        document.getElementById('btnProgress').addEventListener('click', openProgressModal);
+        document.getElementById('btnVoice').addEventListener('click', openVoiceModal);
+        document.getElementById('btnSync').addEventListener('click', openSyncModal);
+
+        // Close modal buttons & backdrop click
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(bg => {
+          bg.addEventListener('click', e => {
+            if (e.target === bg) bg.classList.remove('open');
+          });
+        });
+
+        // Desktop camera toggle
+        document.getElementById('desktopCamToggle').addEventListener('click', () => {
+          if (mediaStream) stopCamera();
+          else startCamera('desktopVideo');
+        });
+
+        // Quick plan actions
+        document.getElementById('quickPickFreshBtn').addEventListener('click', () => pickFiveFreshForChild(getActiveChild(), true));
+        document.getElementById('quickOpenPlanBtn').addEventListener('click', openPlanModal);
+        document.getElementById('planPickFreshBtn').addEventListener('click', () => {
+          pickFiveFreshForChild(getActiveChild(), true);
+          renderPlanModal();
+        });
+
+        // Rep goal adjuster
+        document.getElementById('repGoalMinus').addEventListener('click', () => {
+          const c = getActiveChild();
+          c.repsGoal = Math.max(1, (c.repsGoal || 3) - 1);
+          saveState();
+          renderAll();
+        });
+        document.getElementById('repGoalPlus').addEventListener('click', () => {
+          const c = getActiveChild();
+          c.repsGoal = Math.min(5, (c.repsGoal || 3) + 1);
+          saveState();
+          renderAll();
+        });
+
+        // Read aloud
+        document.getElementById('btnSpeakStretched').addEventListener('click', () => {
+          const c = getActiveChild();
+          const w = getWordById(c, getTodayPlanIds(c)[activeWordIndex]);
+          if (w) speakStretchedWord(w);
+        });
+        document.getElementById('btnSpeakNormal').addEventListener('click', () => {
+          const c = getActiveChild();
+          const w = getWordById(c, getTodayPlanIds(c)[activeWordIndex]);
+          if (w) speakText(w.word);
+        });
+
+        // Practice buttons
+        document.getElementById('btnStretchRun').addEventListener('click', runStretchCue);
+        document.getElementById('btnAddRepManual').addEventListener('click', () => {
+          playFinishStretchSfx();
+          incrementRepForActiveWord(false);
+        });
+        document.getElementById('btnTryAgain').addEventListener('click', resetActiveWordReps);
+        document.getElementById('btnMarkWordDone').addEventListener('click', () => incrementRepForActiveWord(true));
+
+        document.getElementById('btnPrevWord').addEventListener('click', () => {
+          if (activeWordIndex > 0) {
+            activeWordIndex--;
+            resetSnakeBarUI();
+            renderAll();
+          }
+        });
+        document.getElementById('btnNextWord').addEventListener('click', () => {
+          const planIds = getTodayPlanIds(getActiveChild());
+          if (activeWordIndex < planIds.length - 1) {
+            activeWordIndex++;
+            resetSnakeBarUI();
+            renderAll();
+          } else {
+            showToast('🌟 You reached the last word for this session!');
+            if (window.innerWidth <= 768) setMobileView('list');
+          }
+        });
+
+        // Mobile 3-step controls
+        document.getElementById('mobileBackToListBtn').addEventListener('click', () => setMobileView('list'));
+        document.getElementById('btnMobileStartCam').addEventListener('click', () => setMobileView('camera'));
+        document.getElementById('hudCloseBtn').addEventListener('click', () => setMobileView('detail'));
+        document.getElementById('hudSpeakBtn').addEventListener('click', () => {
+          const c = getActiveChild();
+          const w = getWordById(c, getTodayPlanIds(c)[activeWordIndex]);
+          if (w) speakStretchedWord(w);
+        });
+        document.getElementById('hudStretchBtn').addEventListener('click', runStretchCue);
+        document.getElementById('hudTryAgainBtn').addEventListener('click', resetActiveWordReps);
+        document.getElementById('hudNextDoneBtn').addEventListener('click', () => {
+          const planIds = getTodayPlanIds(getActiveChild());
+          if (activeWordIndex < planIds.length - 1) {
+            activeWordIndex++;
+            resetSnakeBarUI();
+            renderAll();
+          } else {
+            setMobileView('list');
+            showToast('🌟 Great mirror practice!');
+          }
+        });
+
+        // Add Custom Word Form
+        const cwWordInput = document.getElementById('cwWord');
+        const cwEndingInput = document.getElementById('cwEnding');
+        cwWordInput.addEventListener('input', () => {
+          const val = cwWordInput.value.trim().toLowerCase();
+          if (val.startsWith('s') && val.length > 1) {
+            cwEndingInput.value = val.slice(1);
+          }
+        });
+
+        document.getElementById('addCustomWordForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const word = cwWordInput.value.trim().toLowerCase();
+          const prefix = document.getElementById('cwPrefix').value.trim() || 'sss';
+          const ending = cwEndingInput.value.trim().toLowerCase() || (word.startsWith('s') ? word.slice(1) : word);
+          const emoji = document.getElementById('cwEmoji').value.trim() || '⭐';
+          const blend = document.getElementById('cwBlend').value;
+          if (!word) return;
+
+          const child = getActiveChild();
+          const newWord = {
+            id: 'cw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            word, prefix, ending, emoji, blend
+          };
+          child.customWords.push(newWord);
+          child.enabledWordIds.push(newWord.id);
+          cwWordInput.value = '';
+          cwEndingInput.value = '';
+          saveState();
+          renderWordsModal();
+          renderAll();
+          showToast(`Added "${word}" (${emoji}) to active pool!`);
+        });
+
+        // Stickers claim
+        document.getElementById('btnClaimSticker').addEventListener('click', claimNextSticker);
+
+        // Calendar navigation
+        document.getElementById('calPrevBtn').addEventListener('click', () => {
+          calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() - 1, 1);
+          renderProgressModal();
+        });
+        document.getElementById('calNextBtn').addEventListener('click', () => {
+          calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + 1, 1);
+          renderProgressModal();
+        });
+
+        // Voice settings
+        document.getElementById('voiceSelect').addEventListener('change', e => {
+          state.settings.voiceURI = e.target.value;
+          saveState();
+        });
+        document.getElementById('speechRateRange').addEventListener('input', e => {
+          const v = parseFloat(e.target.value);
+          state.settings.speechRate = v;
+          document.getElementById('speechRateVal').textContent = v.toFixed(2) + 'x';
+          saveState();
+        });
+        document.getElementById('stretchSecRange').addEventListener('input', e => {
+          const v = parseFloat(e.target.value);
+          state.settings.stretchSec = v;
+          document.getElementById('stretchSecVal').textContent = v.toFixed(1) + 's';
+          saveState();
+        });
+        document.getElementById('sfxToggle').addEventListener('change', e => {
+          state.settings.sfxEnabled = e.target.checked;
+          saveState();
+        });
+        document.getElementById('btnTestVoice').addEventListener('click', () => {
+          speakStretchedWord({ word: 'snail', prefix: 'sss', ending: 'nail' });
+        });
+
+        // Add Child Profile Form
+        document.getElementById('addChildForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const nameInput = document.getElementById('newChildName');
+          const name = nameInput.value.trim();
+          if (!name) return;
+          const profile = createChildProfile(name, selectedNewChildAvatar);
+          state.children.push(profile);
+          state.activeChildId = profile.id;
+          activeWordIndex = 0;
+          nameInput.value = '';
+          saveState();
+          renderProfilesModal();
+          renderAll();
+          showToast(`Welcome, ${profile.emoji} ${profile.name}!`);
+        });
+
+        // Cloud Sync Migration Buttons
+        document.getElementById('btnMergeCloud').addEventListener('click', mergeLocalAndCloud);
+
+        function resetOverwriteBtn() {
+          const wrap = document.getElementById('overwriteCloudWrap');
+          wrap.innerHTML = `<button id="btnOverwriteCloudInit" class="btn btn-warning btn-sm" type="button">⬆️ Upload Local (Overwrite Cloud)</button>`;
+          document.getElementById('btnOverwriteCloudInit').addEventListener('click', () => {
+            wrap.innerHTML = `
+              <button id="btnOverwriteCloudConfirm" class="btn btn-danger btn-sm" type="button">Confirm Overwrite</button>
+              <button id="btnOverwriteCloudCancel" class="btn btn-outline btn-sm" type="button">Cancel</button>
+            `;
+            document.getElementById('btnOverwriteCloudConfirm').addEventListener('click', async () => {
+              state.updatedAt = Date.now();
+              await saveToCloudNow();
+              resetOverwriteBtn();
+              showToast('⬆️ Cloud updated with local data!');
+            });
+            document.getElementById('btnOverwriteCloudCancel').addEventListener('click', resetOverwriteBtn);
+          });
+        }
+        resetOverwriteBtn();
+
+        // JSON Backup Export / Restore
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `soundbuddy-backup-${getTodayKey()}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          document.getElementById('backupStatusMsg').textContent = 'Backup downloaded!';
+        });
+
+        document.getElementById('inputImportJson').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (!parsed || !Array.isArray(parsed.children) || parsed.children.length === 0) {
+                throw new Error('Invalid backup file');
+              }
+              state = parsed;
+              state.updatedAt = Date.now();
+              activeWordIndex = 0;
+              saveState();
+              renderAll();
+              document.getElementById('backupStatusMsg').textContent = '✅ Backup restored successfully!';
+              showToast('✅ Backup restored!');
+            } catch (err) {
+              document.getElementById('backupStatusMsg').textContent = '❌ Could not read that JSON backup file.';
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      }
+
+      // ===== Init =====
+      bindEvents();
+      loadVoices();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+      initFirebase();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
