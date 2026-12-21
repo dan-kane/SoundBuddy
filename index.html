@@ -86,14 +86,24 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .header-left {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .dropdown-section-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 4px 12px 2px;
     }
 
     .brand {
@@ -795,9 +805,9 @@
     .snake-runner {
       position: absolute;
       top: 50%;
-      left: 0%;
+      left: 14px;
       transform: translate(-50%, -50%);
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       pointer-events: none;
       transition: left 0.05s linear;
     }
@@ -1234,17 +1244,28 @@
         display: flex;
       }
 
+      .sess-lbl, .menu-lbl { display: none; }
+      .session-btn { padding: 4px 10px; font-size: 0.95rem; }
+
       body[data-mobile-view="detail"] {
         overflow: hidden;
         height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      body[data-mobile-view="detail"] .app-header {
+        flex-shrink: 0;
       }
       body[data-mobile-view="detail"] .left-col {
         display: none;
       }
       body[data-mobile-view="detail"] .main-wrap {
-        height: calc(100dvh - 58px - var(--safe-top));
+        flex: 1;
+        min-height: 0;
+        width: 100%;
         display: flex;
         flex-direction: column;
+        padding: 8px calc(10px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(10px + var(--safe-left));
       }
       body[data-mobile-view="detail"] .workspace {
         flex: 1;
@@ -1256,7 +1277,20 @@
         display: flex;
         flex: 1;
         min-height: 0;
-        padding: 14px;
+        padding: 12px 14px;
+        gap: 8px;
+      }
+      body[data-mobile-view="detail"] .practice-stage {
+        gap: 10px;
+      }
+      body[data-mobile-view="detail"] .hero-emoji-btn {
+        width: clamp(76px, 13dvh, 108px);
+        height: clamp(76px, 13dvh, 108px);
+        font-size: clamp(3rem, 7.5dvh, 4.2rem);
+        border-radius: 24px;
+      }
+      body[data-mobile-view="detail"] .snake-cue-box {
+        padding: 12px;
         gap: 10px;
       }
       body[data-mobile-view="detail"] .mobile-only-inline {
@@ -1544,43 +1578,38 @@
   <canvas id="confettiCanvas"></canvas>
   <div id="cheerToast" class="cheer-toast"></div>
 
-  <!-- ===== Header (Streamlined) ===== -->
+  <!-- ===== Header (Single Line) ===== -->
   <header class="app-header">
     <div class="header-inner">
       <div class="header-left">
         <div class="brand">🗣️ SoundBuddy</div>
-
-        <div class="dropdown-wrap">
-          <button id="childPillBtn" class="child-pill" type="button" aria-haspopup="true">
-            <span id="activeChildEmoji">🦄</span>
-            <span id="activeChildName">Tali</span>
-            <span>▼</span>
-          </button>
-          <div id="childDropdown" class="dropdown-menu"></div>
-        </div>
-
         <div class="session-toggle" role="group" aria-label="Session">
-          <button id="btnMorning" class="session-btn active" type="button">☀️ Morning</button>
-          <button id="btnEvening" class="session-btn" type="button">🌙 Evening</button>
+          <button id="btnMorning" class="session-btn active" type="button" aria-label="Morning">☀️<span class="sess-lbl"> Morning</span></button>
+          <button id="btnEvening" class="session-btn" type="button" aria-label="Evening">🌙<span class="sess-lbl"> Evening</span></button>
         </div>
       </div>
 
       <div class="header-actions">
-        <button id="btnStickers" class="nav-btn" type="button">
-          🌟 Stickers
-          <span id="stickerBadgeDot" class="badge-dot"></span>
-        </button>
-        <button id="btnProgress" class="nav-btn" type="button">📅 Progress</button>
-
         <div class="dropdown-wrap">
-          <button id="btnMainMenu" class="nav-btn" type="button" aria-haspopup="true">
+          <button id="btnMainMenu" class="nav-btn" type="button" aria-haspopup="true" aria-label="Menu">
             <span id="headerSyncDot" class="sync-dot"></span>
-            ☰ Menu
+            <span>☰</span>
+            <span class="menu-lbl">Menu</span>
+            <span id="stickerBadgeDot" class="badge-dot"></span>
           </button>
           <div id="mainMenuDropdown" class="dropdown-menu align-right">
+            <div class="dropdown-section-label">Child Profile</div>
+            <div id="menuChildList"></div>
+            <button id="menuManageProfiles" class="dropdown-item" type="button"><span>➕ Add / Manage Profiles</span><span>›</span></button>
+            <div class="dropdown-divider"></div>
+            <button id="menuStickers" class="dropdown-item" type="button">
+              <span>🌟 Stickers</span>
+              <span id="menuStickerCount" class="blend-chip">0/30</span>
+            </button>
+            <button id="menuProgress" class="dropdown-item" type="button"><span>📅 Progress</span><span>›</span></button>
+            <div class="dropdown-divider"></div>
             <button id="menuPlan" class="dropdown-item" type="button"><span>🎯 Today's Plan</span><span>›</span></button>
             <button id="menuWords" class="dropdown-item" type="button"><span>⚙️ Word Library</span><span>›</span></button>
-            <div class="dropdown-divider"></div>
             <div class="dropdown-row-static">
               <span>🔁 Reps per Word</span>
               <div class="rep-stepper">
@@ -2725,14 +2754,14 @@
         document.getElementById('sssPill').classList.remove('stretching');
         document.getElementById('endingPill').classList.remove('go-now');
         document.getElementById('snakeFill').style.width = '0%';
-        document.getElementById('snakeRunner').style.left = '0%';
+        document.getElementById('snakeRunner').style.left = '14px';
         document.getElementById('snakeStatusText').textContent = 'Tap Stretch and hold sss...';
         document.getElementById('snakeStatusText').classList.remove('finish');
 
         document.getElementById('hudSssPill').classList.remove('stretching');
         document.getElementById('hudEndPill').classList.remove('go-now');
         document.getElementById('hudSnakeFill').style.width = '0%';
-        document.getElementById('hudSnakeRunner').style.left = '0%';
+        document.getElementById('hudSnakeRunner').style.left = '14px';
         document.getElementById('hudSnakeStatus').textContent = 'Tap Stretch to glide the snake!';
       }
 
@@ -2772,9 +2801,9 @@
           const pct = Math.min(1, (now - startTime) / durationMs);
           const pctStr = (pct * 100).toFixed(1) + '%';
           document.getElementById('snakeFill').style.width = pctStr;
-          document.getElementById('snakeRunner').style.left = pctStr;
+          document.getElementById('snakeRunner').style.left = `clamp(14px, ${pctStr}, calc(100% - 14px))`;
           document.getElementById('hudSnakeFill').style.width = pctStr;
-          document.getElementById('hudSnakeRunner').style.left = pctStr;
+          document.getElementById('hudSnakeRunner').style.left = `clamp(14px, ${pctStr}, calc(100% - 14px))`;
 
           if (pct < 1) {
             stretchAnimFrame = requestAnimationFrame(step);
@@ -2862,8 +2891,6 @@
 
       function renderHeader() {
         const child = getActiveChild();
-        document.getElementById('activeChildEmoji').textContent = child.emoji;
-        document.getElementById('activeChildName').textContent = child.name;
         document.getElementById('repGoalValue').textContent = child.repsGoal || 3;
 
         document.getElementById('btnMorning').classList.toggle('active', currentSession === 'morning');
@@ -2871,47 +2898,37 @@
 
         const stickerProg = computeStickerProgress(child);
         document.getElementById('stickerBadgeDot').classList.toggle('visible', stickerProg.readyToClaim > 0);
+        const sc = document.getElementById('menuStickerCount');
+        sc.textContent = stickerProg.readyToClaim > 0 ? `🎁 ${stickerProg.readyToClaim} new!` : `${stickerProg.claimed}/${STICKER_CATALOG.length}`;
 
         const dotCls = 'sync-dot ' + (syncState === 'synced' ? 'synced' : syncState === 'syncing' ? 'syncing' : syncState === 'error' ? 'error' : '');
         document.getElementById('headerSyncDot').className = dotCls;
         document.getElementById('menuSyncDot').className = dotCls;
 
-        renderChildDropdown();
+        renderMenuChildList();
       }
 
-      function renderChildDropdown() {
-        const dd = document.getElementById('childDropdown');
+      function renderMenuChildList() {
+        const container = document.getElementById('menuChildList');
+        const mainDd = document.getElementById('mainMenuDropdown');
         const activeId = state.activeChildId;
-        let html = state.children.map(c => `
+        container.innerHTML = state.children.map(c => `
           <button class="dropdown-item ${c.id === activeId ? 'active' : ''}" data-switch-child="${c.id}" type="button">
             <span>${c.emoji} ${escapeHtml(c.name)}</span>
             ${c.id === activeId ? '<span>✓</span>' : ''}
           </button>
         `).join('');
-        html += `<div class="dropdown-divider"></div>
-          <button class="dropdown-item" id="openProfilesFromDropdown" type="button">
-            <span>➕ Add / Manage Profiles</span>
-          </button>`;
-        dd.innerHTML = html;
 
-        dd.querySelectorAll('[data-switch-child]').forEach(btn => {
+        container.querySelectorAll('[data-switch-child]').forEach(btn => {
           btn.addEventListener('click', () => {
             state.activeChildId = btn.dataset.switchChild;
             activeWordIndex = 0;
-            dd.classList.remove('open');
+            mainDd.classList.remove('open');
             resetSnakeBarUI();
             saveState();
             renderAll();
           });
         });
-
-        const manageBtn = document.getElementById('openProfilesFromDropdown');
-        if (manageBtn) {
-          manageBtn.addEventListener('click', () => {
-            dd.classList.remove('open');
-            openProfilesModal();
-          });
-        }
       }
 
       function renderTodayWordList() {
@@ -3672,24 +3689,15 @@
 
       // ===== Wire Up Events =====
       function bindEvents() {
-        const childDd = document.getElementById('childDropdown');
         const mainDd = document.getElementById('mainMenuDropdown');
-
-        document.getElementById('childPillBtn').addEventListener('click', e => {
-          e.stopPropagation();
-          mainDd.classList.remove('open');
-          childDd.classList.toggle('open');
-        });
 
         document.getElementById('btnMainMenu').addEventListener('click', e => {
           e.stopPropagation();
-          childDd.classList.remove('open');
           mainDd.classList.toggle('open');
         });
 
         mainDd.addEventListener('click', e => e.stopPropagation());
         document.addEventListener('click', () => {
-          childDd.classList.remove('open');
           mainDd.classList.remove('open');
         });
 
@@ -3705,11 +3713,10 @@
           renderAll();
         });
 
-        // Header direct buttons
-        document.getElementById('btnStickers').addEventListener('click', openStickersModal);
-        document.getElementById('btnProgress').addEventListener('click', openProgressModal);
-
         // Menu items
+        document.getElementById('menuManageProfiles').addEventListener('click', () => { mainDd.classList.remove('open'); openProfilesModal(); });
+        document.getElementById('menuStickers').addEventListener('click', () => { mainDd.classList.remove('open'); openStickersModal(); });
+        document.getElementById('menuProgress').addEventListener('click', () => { mainDd.classList.remove('open'); openProgressModal(); });
         document.getElementById('menuPlan').addEventListener('click', () => { mainDd.classList.remove('open'); openPlanModal(); });
         document.getElementById('menuWords').addEventListener('click', () => { mainDd.classList.remove('open'); openWordsModal(); });
         document.getElementById('menuVoice').addEventListener('click', () => { mainDd.classList.remove('open'); openVoiceModal(); });
