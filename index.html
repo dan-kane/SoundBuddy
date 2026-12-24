@@ -1657,6 +1657,87 @@
     }
     .emoji-chip.selected { border-color: var(--primary); background: var(--primary-soft); }
 
+    .guide-script-box {
+      background: linear-gradient(135deg, #eef2ff 0%, #f8faff 100%);
+      border: 2px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .guide-script-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+
+    .guide-script-quote {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .guide-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .guide-step-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .guide-step-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .guide-step-body {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .guide-tip-box {
+      background: var(--success-soft);
+      border: 1.5px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: #065f46;
+    }
+
+    .guide-warm-box {
+      background: var(--warning-soft);
+      border: 1.5px solid #fde68a;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: #92400e;
+    }
+
+    @media (max-width: 560px) {
+      .guide-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 520px) {
       .form-grid { grid-template-columns: 1fr; }
       .form-field.full { grid-column: span 1; }
@@ -1699,6 +1780,7 @@
             <div class="dropdown-divider"></div>
             <button id="menuPlan" class="dropdown-item" type="button"><span>🎯 Today's Plan</span><span>›</span></button>
             <button id="menuWords" class="dropdown-item" type="button"><span>⚙️ Sounds &amp; Words</span><span>›</span></button>
+            <button id="menuGuide" class="dropdown-item" type="button"><span>💡 Parent Sound Guide</span><span>›</span></button>
             <div class="dropdown-row-static">
               <span>🔁 Reps per Word</span>
               <div class="rep-stepper">
@@ -1763,6 +1845,7 @@
             <span id="wordCounterPill" class="word-counter-pill">1 / 5 • sn-</span>
           </div>
           <div class="practice-top-right">
+            <button id="btnSoundGuide" class="icon-circle-btn" type="button" aria-label="How to make this sound" title="Parent tip: how to make this sound">💡</button>
             <button id="btnSpeakStretched" class="icon-circle-btn primary-soft" type="button" aria-label="Hear stretched word" title="Hear stretched word">🔊</button>
             <button id="btnMobileStartCam" class="icon-circle-btn mobile-only-inline" type="button" aria-label="Open mirror camera" title="Open mirror camera">📷</button>
           </div>
@@ -1829,6 +1912,7 @@
         </div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
+        <button id="hudGuideBtn" class="hud-close-btn" type="button" aria-label="How to make this sound">💡</button>
         <button id="hudSpeakBtn" class="hud-close-btn" type="button" aria-label="Read aloud">🔊</button>
         <button id="hudCloseBtn" class="hud-close-btn" type="button" aria-label="Close camera">✕</button>
       </div>
@@ -2135,6 +2219,23 @@
       </div>
       <div class="modal-footer">
         <button class="btn btn-primary" data-close-modal="modalSync" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: Parent Sound Guide ===== -->
+  <div id="modalGuide" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="guideModalTitle">💡 How to Make This Sound</h2>
+        <button class="modal-close" data-close-modal="modalGuide" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="guidePackTabs" class="filter-pills"></div>
+        <div id="guideContent"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="modalGuide" type="button">Got It!</button>
       </div>
     </div>
   </div>
@@ -3353,6 +3454,143 @@
         document.getElementById('hudNextDoneBtn').textContent = isLast ? '✓' : '→';
       }
 
+
+      const SOUND_GUIDES = {
+        's-blends': {
+          title: '🐍 S-Blends (snail, spoon, star)',
+          kidScript: '"Let's make a sneaky snake first! Close your teeth gently like a little cage, keep your tongue hiding behind your teeth, and blow cool air: ssssss... then add the rest of the word!"',
+          lips: 'Relaxed little smile so you can see the front teeth.',
+          tongue: 'Tip stays tucked right behind the top teeth (not poking out).',
+          air: 'Long, cool, quiet stream of air — no throat buzz.',
+          trick: 'Hold a finger or the back of your hand in front of your mouth to feel the cool "snake wind" for 1–2 seconds before saying the rest of the word (sss...poon).',
+          warmTip: 'If the /s/ gets dropped ("poon" for "spoon"), keep it light and model it back warmly: "Ooh, a sss-poon! Let's stir with the sss-poon." No need to drill or correct every time.'
+        },
+        'l-blends': {
+          title: '🎈 L-Blends (flower, blue, clap)',
+          kidScript: '"Two sounds are holding hands! First make the starting sound, then lift your tongue tip up to the bumpy spot behind your top teeth for a quick lll — f-l-ower!"',
+          lips: 'Start with the first sound (e.g., top teeth on bottom lip for "f", lips together for "b/p").',
+          tongue: 'Lift the tongue tip up to tap the ridge right behind the top front teeth for /l/.',
+          air: 'Voice turns ON smoothly as the two sounds slide together.',
+          trick: 'Have your child watch in the mirror as their tongue "climbs the ladder" up behind their top teeth right after the first sound.',
+          warmTip: 'If it comes out as "fower" or "bue", stretch the /l/ gently when you model it back: "Look at that pretty f-lll-ower!"'
+        },
+        'sh': {
+          title: '🤫 SH Sound (shoe, sheep, shell)',
+          kidScript: '"Let's make the quiet baby-sleeping sound! Push your lips forward into a round fishy kiss and blow warm air: shhhhh!"',
+          lips: 'Pushed forward and rounded (like blowing a kiss or making a fish face).',
+          tongue: 'Pulled slightly back from the teeth with the sides raised gently.',
+          air: 'Wide, soft, quiet stream of air — no throat buzz.',
+          trick: 'Contrast with a smile! Smile = "ssss" 🐍, Fishy kiss = "shhh" 🤫. Taking turns making silly fishy lips in the mirror helps kids feel the difference right away.',
+          warmTip: 'If "shoe" sounds like "sue", playfully cue the lips: "Ooh, show me your fishy lips for shhh-oe!"'
+        },
+        'ch': {
+          title: '🚂 CH Sound (chair, cheese, chicken)',
+          kidScript: '"This is the choo-choo train sound! Make round fishy lips, press your tongue tip up behind your teeth, then pop a quick puff of air: ch! ch! ch!"',
+          lips: 'Rounded and pushed forward (just like /sh/).',
+          tongue: 'Tip starts pressed against the bumpy ridge behind the top teeth, then drops quickly.',
+          air: 'One short, bouncy burst of air — it can't be stretched like /s/ or /sh/.',
+          trick: 'Pretend to be a steam train or a sneeze ("ah-CHOO!") while holding a hand near the mouth to feel the quick puff of air.',
+          warmTip: 'If it sounds like "ts" ("tsair"), remind them to make round train-whistle lips first instead of a flat smile.'
+        },
+        'ng': {
+          title: '🔔 Final NG (sing, ring, king)',
+          kidScript: '"This is the ringing bell sound at the back of your mouth! Open your mouth a little, keep your tongue tip down, and let the back of your tongue lift up to hum: ngggg!"',
+          lips: 'Slightly open and relaxed — jaw stays loose.',
+          tongue: 'Tip rests low behind the bottom teeth; the BACK of the tongue lifts up to touch the soft palate.',
+          air: 'Voice buzzes gently through the nose (like humming a bell).',
+          trick: 'Touch the side of your nose while saying "singgg" — you can feel a tiny tickle! If the tongue tip pops up to the top teeth, it turns into /n/ ("sin").',
+          warmTip: 'If "sing" comes out as "sin", play a humming game ("ding-dong, ding-dong") in the mirror while keeping the tongue tip resting down.'
+        },
+        'z': {
+          title: '🐝 Buzzy Z (zoo, zebra, zip)',
+          kidScript: '"This is the busy bee sound! Make the exact same mouth as the sneaky snake, but turn your voice engine ON so your throat buzzes like a bee: zzzzz!"',
+          lips: 'Relaxed little smile, teeth gently closed.',
+          tongue: 'Tucked right behind the front teeth (same spot as /s/).',
+          air: 'Continuous air WITH voice turned on (buzzy!).',
+          trick: 'Place two fingers gently on the front of the throat: "ssss" feels quiet/still, "zzzz" feels buzzy like a bumblebee! Kids love feeling the switch turn on and off.',
+          warmTip: 'If "zoo" sounds like "sue", tap your throat playfully and say "Let's wake up the bumblebee — zzzz-oo!"'
+        },
+        'r-sounds': {
+          title: '🦁 R & R-Blends (rabbit, rain, train)',
+          kidScript: '"Let's make a strong lion or puppy growl! Pull your tongue back and curl the sides up slightly like a little bowl, keeping your lips relaxed: rrrr!"',
+          lips: 'Mostly relaxed (try not to pucker them tightly like a "w").',
+          tongue: 'Bunched or curled slightly back inside the mouth — tip doesn't touch the roof.',
+          air: 'Strong, steady voiced growl.',
+          trick: 'Watch in the mirror to make sure the lips don't jump into a round kiss ("wabbit"). Gently holding a playful grin while growling "grrr" can help.',
+          warmTip: 'Remember /r/ is a later-developing sound (often still settling around 5–6+ years). Keep it completely playful and check with your SLT before focusing heavily on it.'
+        },
+        'th-sounds': {
+          title: '👅 TH Sound (thumb, three, bath)',
+          kidScript: '"Let your tongue tip peek out just a tiny bit between your front teeth like a shy turtle, and blow soft air over it: thhhh!"',
+          lips: 'Relaxed and open slightly — keep the bottom lip away from the top teeth (so it doesn't turn into /f/).',
+          tongue: 'Tip peeks gently between the top and bottom front teeth.',
+          air: 'Soft, quiet air flowing over the tongue tip.',
+          trick: 'Use the Magic Mirror! Looking for the "tiny tongue peek" makes this one super visual and fun.',
+          warmTip: '/th/ is one of the very latest sounds (often established around 6–7 years), so treat this pack as a fun bonus whenever you're ready.'
+        }
+      };
+
+      let activeGuidePackId = 's-blends';
+
+      function openSoundGuideModal(packIdOverride = null) {
+        if (packIdOverride && SOUND_GUIDES[packIdOverride]) {
+          activeGuidePackId = packIdOverride;
+        } else {
+          const child = getActiveChild();
+          const w = getWordById(child, getTodayPlanIds(child)[activeWordIndex]);
+          activeGuidePackId = (w && SOUND_GUIDES[w.pack]) ? w.pack : 's-blends';
+        }
+        renderSoundGuideModal();
+        openModal('modalGuide');
+      }
+
+      function renderSoundGuideModal() {
+        const tabsEl = document.getElementById('guidePackTabs');
+        tabsEl.innerHTML = SOUND_PACKS.map(p => `
+          <button class="filter-pill ${activeGuidePackId === p.id ? 'active' : ''}" data-guide-pack="${p.id}" type="button">${p.emoji} ${p.label}</button>
+        `).join('');
+        tabsEl.querySelectorAll('[data-guide-pack]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeGuidePackId = btn.dataset.guidePack;
+            renderSoundGuideModal();
+          });
+        });
+
+        const g = SOUND_GUIDES[activeGuidePackId] || SOUND_GUIDES['s-blends'];
+        document.getElementById('guideModalTitle').textContent = `💡 ${g.title}`;
+        document.getElementById('guideContent').innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="guide-script-box">
+              <div class="guide-script-label">🗣️ What to say to your child</div>
+              <p class="guide-script-quote">${escapeHtml(g.kidScript)}</p>
+            </div>
+
+            <div class="guide-steps">
+              <div class="guide-step-card">
+                <div class="guide-step-title">👄 Lips</div>
+                <div class="guide-step-body">${escapeHtml(g.lips)}</div>
+              </div>
+              <div class="guide-step-card">
+                <div class="guide-step-title">👅 Tongue</div>
+                <div class="guide-step-body">${escapeHtml(g.tongue)}</div>
+              </div>
+              <div class="guide-step-card">
+                <div class="guide-step-title">💨 Air &amp; Voice</div>
+                <div class="guide-step-body">${escapeHtml(g.air)}</div>
+              </div>
+            </div>
+
+            <div class="guide-tip-box">
+              <strong>🪞 Fun Mirror / Feel Trick:</strong> ${escapeHtml(g.trick)}
+            </div>
+
+            <div class="guide-warm-box">
+              <strong>💛 Keep it playful:</strong> ${escapeHtml(g.warmTip)}
+            </div>
+          </div>
+        `;
+      }
+
       // ===== Modal: Daily Plan =====
       function openPlanModal() {
         renderPlanModal();
@@ -4061,6 +4299,9 @@
         document.getElementById('menuProgress').addEventListener('click', () => { mainDd.classList.remove('open'); openProgressModal(); });
         document.getElementById('menuPlan').addEventListener('click', () => { mainDd.classList.remove('open'); openPlanModal(); });
         document.getElementById('menuWords').addEventListener('click', () => { mainDd.classList.remove('open'); openWordsModal(); });
+        document.getElementById('menuGuide').addEventListener('click', () => { mainDd.classList.remove('open'); openSoundGuideModal(); });
+        document.getElementById('btnSoundGuide').addEventListener('click', () => openSoundGuideModal());
+        document.getElementById('hudGuideBtn').addEventListener('click', () => openSoundGuideModal());
         document.getElementById('menuVoice').addEventListener('click', () => { mainDd.classList.remove('open'); openVoiceModal(); });
         document.getElementById('menuSync').addEventListener('click', () => { mainDd.classList.remove('open'); openSyncModal(); });
 
