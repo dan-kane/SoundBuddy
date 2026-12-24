@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#f3f7ff" />
-  <title>SoundBuddy — S-Blend Speech Practice</title>
+  <title>SoundBuddy — Speech Sound Practice</title>
 
   <!-- External Firebase config (safe fallback to Local Only mode if missing) -->
   <script src="firebase-config.js" onerror="window.FIREBASE_CONFIG = window.FIREBASE_CONFIG || null;"></script>
@@ -753,6 +753,89 @@
       to { filter: brightness(1.18); }
     }
 
+    .sss-pill.buzzing {
+      transform: scale(1.06);
+      box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.28), 0 10px 24px rgba(79, 70, 229, 0.4);
+      animation: buzz-shake 0.12s linear infinite;
+    }
+
+    @keyframes buzz-shake {
+      0% { transform: scale(1.06) translateX(-2px); }
+      50% { transform: scale(1.06) translateX(2px); }
+      100% { transform: scale(1.06) translateX(-2px); }
+    }
+
+    .sss-pill.bursting {
+      animation: burst-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 0 10px rgba(79, 70, 229, 0.25);
+    }
+
+    @keyframes burst-pop {
+      0% { transform: scale(0.92); }
+      45% { transform: scale(1.18); }
+      100% { transform: scale(1.02); }
+    }
+
+    .sound-split-row.end-target {
+      flex-direction: row-reverse;
+    }
+
+    .pack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .pack-card {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .pack-card.on {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .pack-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .pack-card-sub {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .tier-badge {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .tier-badge.focus {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
     .plus-sign {
       font-size: 1.3rem;
       font-weight: 900;
@@ -1128,6 +1211,9 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+    }
+    .hud-split-row.end-target {
+      flex-direction: row-reverse;
     }
 
     .hud-sss-pill {
@@ -1612,7 +1698,7 @@
             <button id="menuProgress" class="dropdown-item" type="button"><span>📅 Progress</span><span>›</span></button>
             <div class="dropdown-divider"></div>
             <button id="menuPlan" class="dropdown-item" type="button"><span>🎯 Today's Plan</span><span>›</span></button>
-            <button id="menuWords" class="dropdown-item" type="button"><span>⚙️ Word Library</span><span>›</span></button>
+            <button id="menuWords" class="dropdown-item" type="button"><span>⚙️ Sounds &amp; Words</span><span>›</span></button>
             <div class="dropdown-row-static">
               <span>🔁 Reps per Word</span>
               <div class="rep-stepper">
@@ -1688,7 +1774,7 @@
 
           <!-- Stretch the Snake Cue (shown while doing reps) -->
           <div id="snakeCueBox" class="snake-cue-box">
-            <div class="sound-split-row">
+            <div id="soundSplitRow" class="sound-split-row">
               <div id="sssPill" class="sss-pill">🐍 <span id="sssText">sss...</span></div>
               <span class="plus-sign">+</span>
               <div id="endingPill" class="ending-pill">nail</div>
@@ -1755,7 +1841,7 @@
       </div>
 
       <div id="hudStretchArea" style="display:flex;flex-direction:column;gap:8px;">
-        <div class="hud-split-row">
+        <div id="hudSplitRow" class="hud-split-row">
           <div id="hudSssPill" class="hud-sss-pill">🐍 sss...</div>
           <span style="font-weight:900;opacity:0.8;">+</span>
           <div id="hudEndPill" class="hud-end-pill">nail</div>
@@ -1800,35 +1886,43 @@
     </div>
   </div>
 
-  <!-- ===== Modal: Words Manager & Add Custom Word ===== -->
+  <!-- ===== Modal: Sounds & Words Manager ===== -->
   <div id="modalWords" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h2 class="modal-title">⚙️ Word Library Manager</h2>
+        <h2 class="modal-title">⚙️ Sounds &amp; Word Library</h2>
         <button class="modal-close" data-close-modal="modalWords" type="button">✕</button>
       </div>
       <div class="modal-body">
+        <div>
+          <div style="font-weight:800;font-size:0.95rem;margin-bottom:4px;">🎯 Sound Packs (Tap to Turn Pack On / Off)</div>
+          <p class="muted-note" style="margin-bottom:10px;">Focus packs match current targets; Later packs (~5–7 yrs) start off until you're ready.</p>
+          <div id="soundPackToggleGrid" class="pack-grid"></div>
+        </div>
+
         <div class="sync-card-box">
           <div style="font-weight:800;font-size:0.96rem;">➕ Add Custom Word</div>
           <form id="addCustomWordForm" class="form-grid">
             <div class="form-field">
-              <label for="cwWord">Word (e.g. strawberry)</label>
+              <label for="cwWord">Word (e.g. yoghurt, strawberry)</label>
               <input id="cwWord" class="form-input" type="text" placeholder="strawberry" required />
             </div>
             <div class="form-field">
-              <label for="cwBlend">Blend Group</label>
-              <select id="cwBlend" class="form-select">
-                <option value="sn-">sn-</option>
-                <option value="st-">st-</option>
-                <option value="sp-">sp-</option>
-                <option value="sl-">sl-</option>
-                <option value="sw-">sw-</option>
-                <option value="sk-/sc-">sk-/sc-</option>
-                <option value="sm-">sm-</option>
+              <label for="cwPack">Sound Pack</label>
+              <select id="cwPack" class="form-select">
+                <option value="s-blends">🐍 S-Blends</option>
+                <option value="l-blends">🎈 L-Blends</option>
+                <option value="sh">🤫 SH Sound</option>
+                <option value="ch">🚂 CH Sound</option>
+                <option value="ng">🔔 Final NG</option>
+                <option value="z">🐝 Buzzy Z</option>
+                <option value="r-sounds">🦁 R &amp; R-Blends</option>
+                <option value="th-sounds">👅 TH Sound</option>
+                <option value="custom">⭐ Custom / Other</option>
               </select>
             </div>
             <div class="form-field">
-              <label for="cwPrefix">Stretch Prefix</label>
+              <label for="cwPrefix">Highlighted Sound Cue</label>
               <input id="cwPrefix" class="form-input" type="text" value="sss" required />
             </div>
             <div class="form-field">
@@ -1853,7 +1947,7 @@
         </div>
 
         <div>
-          <div style="font-weight:800;font-size:0.95rem;margin-bottom:8px;">Toggle Active Pool Words</div>
+          <div style="font-weight:800;font-size:0.95rem;margin-bottom:8px;">Individual Words</div>
           <div id="wordsBlendFilters" class="filter-pills" style="margin-bottom:10px;"></div>
           <div id="wordsManagerGrid" class="picker-grid"></div>
         </div>
@@ -2049,51 +2143,141 @@
     (() => {
       'use strict';
 
-      // ===== Constants & Built-in Data =====
+      // ===== Constants & Multi-Sound Packs =====
       const STORAGE_KEY = 'soundbuddy_v1_state';
-      const BLEND_GROUPS = ['All', 'sn-', 'st-', 'sp-', 'sl-', 'sw-', 'sk-/sc-', 'sm-'];
       const AVATAR_CHOICES = ['🦄', '🦋', '🐼', '🦊', '🐰', '🦁', '🦖', '🌈', '⭐', '🧜‍♀️'];
-      const CUSTOM_WORD_EMOJIS = ['🍓', '⭐', '🐍', '🐌', '🕷️', '❄️', '🥄', '🛴', '😊', '🐢', '🌊', '🪁'];
+      const CUSTOM_WORD_EMOJIS = ['🍓', '⭐', '🐍', '🐌', '👟', '🪑', '🎤', '🦓', '🌼', '🐰', '👍', '🥣'];
+
+      const SOUND_PACKS = [
+        { id: 's-blends',  label: 'S-Blends',      emoji: '🐍', tier: 1, defaultOn: true,  cueType: 'stretch_start', btnLabel: '🐍 Stretch!',        mirrorTip: 'Teeth together • Stretch "sss..." 🐍' },
+        { id: 'l-blends',  label: 'L-Blends',      emoji: '🎈', tier: 1, defaultOn: true,  cueType: 'blend_join',    btnLabel: '🎈 Slide Together!', mirrorTip: 'Tongue tip up for "l" • Slide together 🎈' },
+        { id: 'sh',        label: 'SH Sound',      emoji: '🤫', tier: 1, defaultOn: true,  cueType: 'stretch_start', btnLabel: '🤫 Shhh!',           mirrorTip: 'Round your lips • Quiet "shhh..." 🤫' },
+        { id: 'ch',        label: 'CH Sound',      emoji: '🚂', tier: 1, defaultOn: true,  cueType: 'burst',         btnLabel: '🚂 Pop "ch!"',       mirrorTip: 'Round lips • Quick pop "ch!" 🚂' },
+        { id: 'ng',        label: 'Final NG',      emoji: '🔔', tier: 1, defaultOn: true,  cueType: 'stretch_end',   btnLabel: '🔔 Ring "ng!"',      mirrorTip: 'Back of tongue up • Ring "nggg" 🔔' },
+        { id: 'z',         label: 'Buzzy Z',       emoji: '🐝', tier: 1, defaultOn: true,  cueType: 'buzz',          btnLabel: '🐝 Buzz!',           mirrorTip: 'Feel your throat buzz • "zzzz..." 🐝' },
+        { id: 'r-sounds',  label: 'R & R-Blends',  emoji: '🦁', tier: 2, defaultOn: false, cueType: 'stretch_start', btnLabel: '🦁 Growl "rrr!"',    mirrorTip: 'Curl tongue back • "rrr..." 🦁' },
+        { id: 'th-sounds', label: 'TH Sound',      emoji: '👅', tier: 2, defaultOn: false, cueType: 'stretch_start', btnLabel: '👅 Peek "thh!"',     mirrorTip: 'Tongue tip peeks between teeth 👅' }
+      ];
+
+      const PACK_BY_ID = Object.fromEntries(SOUND_PACKS.map(p => [p.id, p]));
 
       const BUILTIN_WORDS = [
-        // sn-
-        { id: 'w_snail', word: 'snail', prefix: 'sss', ending: 'nail', emoji: '🐌', blend: 'sn-', sentence: 'The little snail is on a leaf.' },
-        { id: 'w_snake', word: 'snake', prefix: 'sss', ending: 'nake', emoji: '🐍', blend: 'sn-', sentence: 'The green snake likes to wiggle.' },
-        { id: 'w_snow', word: 'snow', prefix: 'sss', ending: 'now', emoji: '❄️', blend: 'sn-', sentence: 'The cold snow is white and soft.' },
-        { id: 'w_snack', word: 'snack', prefix: 'sss', ending: 'nack', emoji: '🍎', blend: 'sn-', sentence: 'I eat a yummy snack at lunch.' },
-        { id: 'w_sniff', word: 'sniff', prefix: 'sss', ending: 'niff', emoji: '👃', blend: 'sn-', sentence: 'The puppy likes to sniff the grass.' },
-        { id: 'w_snap', word: 'snap', prefix: 'sss', ending: 'nap', emoji: '🫰', blend: 'sn-', sentence: 'I can snap my fingers loud.' },
-        // st-
-        { id: 'w_star', word: 'star', prefix: 'sss', ending: 'tar', emoji: '⭐', blend: 'st-', sentence: 'Look at the bright star in the night.' },
-        { id: 'w_stop', word: 'stop', prefix: 'sss', ending: 'top', emoji: '🛑', blend: 'st-', sentence: 'The red sign says stop the car.' },
-        { id: 'w_stick', word: 'stick', prefix: 'sss', ending: 'tick', emoji: '🪵', blend: 'st-', sentence: 'The dog found a big brown stick.' },
-        { id: 'w_step', word: 'step', prefix: 'sss', ending: 'tep', emoji: '🪜', blend: 'st-', sentence: 'Take one big step up the stairs.' },
-        { id: 'w_storm', word: 'storm', prefix: 'sss', ending: 'torm', emoji: '⛈️', blend: 'st-', sentence: 'The big storm has rain and wind.' },
-        // sp-
-        { id: 'w_spoon', word: 'spoon', prefix: 'sss', ending: 'poon', emoji: '🥄', blend: 'sp-', sentence: 'I eat my soup with a spoon.' },
-        { id: 'w_spider', word: 'spider', prefix: 'sss', ending: 'pider', emoji: '🕷️', blend: 'sp-', sentence: 'The tiny spider made a web.' },
-        { id: 'w_spot', word: 'spot', prefix: 'sss', ending: 'pot', emoji: '🐶', blend: 'sp-', sentence: 'The puppy has a black spot.' },
-        { id: 'w_splash', word: 'splash', prefix: 'sss', ending: 'plash', emoji: '💦', blend: 'sp-', sentence: 'I like to splash in the water.' },
-        { id: 'w_spin', word: 'spin', prefix: 'sss', ending: 'pin', emoji: '🌀', blend: 'sp-', sentence: 'Watch me spin around and around.' },
-        // sl-
-        { id: 'w_slide', word: 'slide', prefix: 'sss', ending: 'lide', emoji: '🛝', blend: 'sl-', sentence: 'I go fast down the slide.' },
-        { id: 'w_sleep', word: 'sleep', prefix: 'sss', ending: 'leep', emoji: '😴', blend: 'sl-', sentence: 'The cosy cat went to sleep.' },
-        { id: 'w_slow', word: 'slow', prefix: 'sss', ending: 'low', emoji: '🐢', blend: 'sl-', sentence: 'The turtle walks nice and slow.' },
-        { id: 'w_sled', word: 'sled', prefix: 'sss', ending: 'led', emoji: '🛷', blend: 'sl-', sentence: 'We ride the sled down the hill.' },
-        // sw-
-        { id: 'w_swim', word: 'swim', prefix: 'sss', ending: 'wim', emoji: '🏊', blend: 'sw-', sentence: 'The fish can swim in the pool.' },
-        { id: 'w_swing', word: 'swing', prefix: 'sss', ending: 'wing', emoji: '🎡', blend: 'sw-', sentence: 'Push me high on the swing.' },
-        { id: 'w_sweet', word: 'sweet', prefix: 'sss', ending: 'weet', emoji: '🍬', blend: 'sw-', sentence: 'This ripe berry tastes so sweet.' },
-        // sk-/sc-
-        { id: 'w_sky', word: 'sky', prefix: 'sss', ending: 'ky', emoji: '🌤️', blend: 'sk-/sc-', sentence: 'The fluffy clouds are in the sky.' },
-        { id: 'w_scarf', word: 'scarf', prefix: 'sss', ending: 'carf', emoji: '🧣', blend: 'sk-/sc-', sentence: 'My warm scarf is soft and cosy.' },
-        { id: 'w_skip', word: 'skip', prefix: 'sss', ending: 'kip', emoji: '🏃', blend: 'sk-/sc-', sentence: 'I can skip across the grass.' },
-        { id: 'w_scooter', word: 'scooter', prefix: 'sss', ending: 'cooter', emoji: '🛴', blend: 'sk-/sc-', sentence: 'I ride my scooter on the path.' },
-        // sm-
-        { id: 'w_smile', word: 'smile', prefix: 'sss', ending: 'mile', emoji: '😊', blend: 'sm-', sentence: 'Show me your big happy smile.' },
-        { id: 'w_small', word: 'small', prefix: 'sss', ending: 'mall', emoji: '🐭', blend: 'sm-', sentence: 'The little mouse is very small.' },
-        { id: 'w_smell', word: 'smell', prefix: 'sss', ending: 'mell', emoji: '🌸', blend: 'sm-', sentence: 'Stop and smell the pink flower.' }
+        // ===== 🐍 S-Blends =====
+        { id: 'w_snail',   word: 'snail',   prefix: 'sss', ending: 'nail',   emoji: '🐌', pack: 's-blends', blend: 'sn-', sentence: 'The little snail is on a leaf.' },
+        { id: 'w_snake',   word: 'snake',   prefix: 'sss', ending: 'nake',   emoji: '🐍', pack: 's-blends', blend: 'sn-', sentence: 'The green snake likes to wiggle.' },
+        { id: 'w_snow',    word: 'snow',    prefix: 'sss', ending: 'now',    emoji: '❄️', pack: 's-blends', blend: 'sn-', sentence: 'The cold snow is white and soft.' },
+        { id: 'w_snack',   word: 'snack',   prefix: 'sss', ending: 'nack',   emoji: '🍎', pack: 's-blends', blend: 'sn-', sentence: 'I eat a yummy snack at lunch.' },
+        { id: 'w_sniff',   word: 'sniff',   prefix: 'sss', ending: 'niff',   emoji: '👃', pack: 's-blends', blend: 'sn-', sentence: 'The puppy likes to sniff the grass.' },
+        { id: 'w_snap',    word: 'snap',    prefix: 'sss', ending: 'nap',    emoji: '🫰', pack: 's-blends', blend: 'sn-', sentence: 'I can snap my fingers loud.' },
+        { id: 'w_star',    word: 'star',    prefix: 'sss', ending: 'tar',    emoji: '⭐', pack: 's-blends', blend: 'st-', sentence: 'Look at the bright star in the night.' },
+        { id: 'w_stop',    word: 'stop',    prefix: 'sss', ending: 'top',    emoji: '🛑', pack: 's-blends', blend: 'st-', sentence: 'The red sign says stop the car.' },
+        { id: 'w_stick',   word: 'stick',   prefix: 'sss', ending: 'tick',   emoji: '🪵', pack: 's-blends', blend: 'st-', sentence: 'The dog found a big brown stick.' },
+        { id: 'w_step',    word: 'step',    prefix: 'sss', ending: 'tep',    emoji: '🪜', pack: 's-blends', blend: 'st-', sentence: 'Take one big step up the stairs.' },
+        { id: 'w_storm',   word: 'storm',   prefix: 'sss', ending: 'torm',   emoji: '⛈️', pack: 's-blends', blend: 'st-', sentence: 'The big storm has rain and wind.' },
+        { id: 'w_spoon',   word: 'spoon',   prefix: 'sss', ending: 'poon',   emoji: '🥄', pack: 's-blends', blend: 'sp-', sentence: 'I eat my soup with a spoon.' },
+        { id: 'w_spider',  word: 'spider',  prefix: 'sss', ending: 'pider',  emoji: '🕷️', pack: 's-blends', blend: 'sp-', sentence: 'The tiny spider made a web.' },
+        { id: 'w_spot',    word: 'spot',    prefix: 'sss', ending: 'pot',    emoji: '🐶', pack: 's-blends', blend: 'sp-', sentence: 'The puppy has a black spot.' },
+        { id: 'w_splash',  word: 'splash',  prefix: 'sss', ending: 'plash',  emoji: '💦', pack: 's-blends', blend: 'sp-', sentence: 'I like to splash in the water.' },
+        { id: 'w_spin',    word: 'spin',    prefix: 'sss', ending: 'pin',    emoji: '🌀', pack: 's-blends', blend: 'sp-', sentence: 'Watch me spin around and around.' },
+        { id: 'w_slide',   word: 'slide',   prefix: 'sss', ending: 'lide',   emoji: '🛝', pack: 's-blends', blend: 'sl-', sentence: 'I go fast down the slide.' },
+        { id: 'w_sleep',   word: 'sleep',   prefix: 'sss', ending: 'leep',   emoji: '😴', pack: 's-blends', blend: 'sl-', sentence: 'The cosy cat went to sleep.' },
+        { id: 'w_slow',    word: 'slow',    prefix: 'sss', ending: 'low',    emoji: '🐢', pack: 's-blends', blend: 'sl-', sentence: 'The turtle walks nice and slow.' },
+        { id: 'w_sled',    word: 'sled',    prefix: 'sss', ending: 'led',    emoji: '🛷', pack: 's-blends', blend: 'sl-', sentence: 'We ride the sled down the hill.' },
+        { id: 'w_swim',    word: 'swim',    prefix: 'sss', ending: 'wim',    emoji: '🏊', pack: 's-blends', blend: 'sw-', sentence: 'The fish can swim in the pool.' },
+        { id: 'w_swing',   word: 'swing',   prefix: 'sss', ending: 'wing',   emoji: '🎡', pack: 's-blends', blend: 'sw-', sentence: 'Push me high on the swing.' },
+        { id: 'w_sweet',   word: 'sweet',   prefix: 'sss', ending: 'weet',   emoji: '🍬', pack: 's-blends', blend: 'sw-', sentence: 'This ripe berry tastes so sweet.' },
+        { id: 'w_sky',     word: 'sky',     prefix: 'sss', ending: 'ky',     emoji: '🌤️', pack: 's-blends', blend: 'sk-/sc-', sentence: 'The fluffy clouds are in the sky.' },
+        { id: 'w_scarf',   word: 'scarf',   prefix: 'sss', ending: 'carf',   emoji: '🧣', pack: 's-blends', blend: 'sk-/sc-', sentence: 'My warm scarf is soft and cosy.' },
+        { id: 'w_skip',    word: 'skip',    prefix: 'sss', ending: 'kip',    emoji: '🏃', pack: 's-blends', blend: 'sk-/sc-', sentence: 'I can skip across the grass.' },
+        { id: 'w_scooter', word: 'scooter', prefix: 'sss', ending: 'cooter', emoji: '🛴', pack: 's-blends', blend: 'sk-/sc-', sentence: 'I ride my scooter on the path.' },
+        { id: 'w_smile',   word: 'smile',   prefix: 'sss', ending: 'mile',   emoji: '😊', pack: 's-blends', blend: 'sm-', sentence: 'Show me your big happy smile.' },
+        { id: 'w_small',   word: 'small',   prefix: 'sss', ending: 'mall',   emoji: '🐭', pack: 's-blends', blend: 'sm-', sentence: 'The little mouse is very small.' },
+        { id: 'w_smell',   word: 'smell',   prefix: 'sss', ending: 'mell',   emoji: '🌸', pack: 's-blends', blend: 'sm-', sentence: 'Stop and smell the pink flower.' },
+
+        // ===== 🎈 L-Blends =====
+        { id: 'w_flower',  word: 'flower',  prefix: 'f-l', ending: 'ower',   emoji: '🌼', pack: 'l-blends', blend: 'fl-', sentence: 'The yellow flower grows in the garden.' },
+        { id: 'w_blue',    word: 'blue',    prefix: 'b-l', ending: 'ue',     emoji: '💙', pack: 'l-blends', blend: 'bl-', sentence: 'My favourite cup is bright blue.' },
+        { id: 'w_clap',    word: 'clap',    prefix: 'c-l', ending: 'ap',     emoji: '👏', pack: 'l-blends', blend: 'cl-', sentence: 'Let us clap our hands together.' },
+        { id: 'w_flag',    word: 'flag',    prefix: 'f-l', ending: 'ag',     emoji: '🚩', pack: 'l-blends', blend: 'fl-', sentence: 'The red flag waves in the wind.' },
+        { id: 'w_play',    word: 'play',    prefix: 'p-l', ending: 'ay',     emoji: '🧸', pack: 'l-blends', blend: 'pl-', sentence: 'Come and play with my toys.' },
+        { id: 'w_cloud',   word: 'cloud',   prefix: 'c-l', ending: 'oud',    emoji: '☁️', pack: 'l-blends', blend: 'cl-', sentence: 'That fluffy cloud looks like a bunny.' },
+        { id: 'w_clock',   word: 'clock',   prefix: 'c-l', ending: 'ock',    emoji: '⏰', pack: 'l-blends', blend: 'cl-', sentence: 'The loud clock goes tick tock.' },
+        { id: 'w_fly',     word: 'fly',     prefix: 'f-l', ending: 'y',      emoji: '🦋', pack: 'l-blends', blend: 'fl-', sentence: 'Watch the pretty butterfly fly high.' },
+
+        // ===== 🤫 SH Sound =====
+        { id: 'w_shoe',    word: 'shoe',    prefix: 'shhh', ending: 'oe',    emoji: '👟', pack: 'sh', blend: 'sh-', sentence: 'Put on your shiny red shoe.' },
+        { id: 'w_sheep',   word: 'sheep',   prefix: 'shhh', ending: 'eep',   emoji: '🐑', pack: 'sh', blend: 'sh-', sentence: 'The woolly sheep says baa.' },
+        { id: 'w_shell',   word: 'shell',   prefix: 'shhh', ending: 'ell',   emoji: '🐚', pack: 'sh', blend: 'sh-', sentence: 'I found a pink shell at the beach.' },
+        { id: 'w_ship',    word: 'ship',    prefix: 'shhh', ending: 'ip',    emoji: '🚢', pack: 'sh', blend: 'sh-', sentence: 'The big ship sails on the sea.' },
+        { id: 'w_shark',   word: 'shark',   prefix: 'shhh', ending: 'ark',   emoji: '🦈', pack: 'sh', blend: 'sh-', sentence: 'The baby shark swims so fast.' },
+        { id: 'w_shirt',   word: 'shirt',   prefix: 'shhh', ending: 'irt',   emoji: '👕', pack: 'sh', blend: 'sh-', sentence: 'I love my cosy rainbow shirt.' },
+        { id: 'w_shop',    word: 'shop',    prefix: 'shhh', ending: 'op',    emoji: '🏪', pack: 'sh', blend: 'sh-', sentence: 'We bought apples at the shop.' },
+        { id: 'w_shine',   word: 'shine',   prefix: 'shhh', ending: 'ine',   emoji: '✨', pack: 'sh', blend: 'sh-', sentence: 'The bright sun likes to shine.' },
+
+        // ===== 🚂 CH Sound =====
+        { id: 'w_chair',     word: 'chair',     prefix: 'ch!', ending: 'air',     emoji: '🪑', pack: 'ch', blend: 'ch-', sentence: 'Sit down on the little chair.' },
+        { id: 'w_cheese',    word: 'cheese',    prefix: 'ch!', ending: 'eese',    emoji: '🧀', pack: 'ch', blend: 'ch-', sentence: 'The happy mouse loves yellow cheese.' },
+        { id: 'w_chicken',   word: 'chicken',   prefix: 'ch!', ending: 'icken',   emoji: '🐔', pack: 'ch', blend: 'ch-', sentence: 'The cheeky chicken pecks the ground.' },
+        { id: 'w_cherry',    word: 'cherry',    prefix: 'ch!', ending: 'erry',    emoji: '🍒', pack: 'ch', blend: 'ch-', sentence: 'There is a red cherry on top.' },
+        { id: 'w_chin',      word: 'chin',      prefix: 'ch!', ending: 'in',      emoji: '🙂', pack: 'ch', blend: 'ch-', sentence: 'Tap your nose and tap your chin.' },
+        { id: 'w_chop',      word: 'chop',      prefix: 'ch!', ending: 'op',      emoji: '🥕', pack: 'ch', blend: 'ch-', sentence: 'Help me chop the crunchy carrot.' },
+        { id: 'w_cheek',     word: 'cheek',     prefix: 'ch!', ending: 'eek',     emoji: '😊', pack: 'ch', blend: 'ch-', sentence: 'Give a big kiss on my cheek.' },
+        { id: 'w_chocolate', word: 'chocolate', prefix: 'ch!', ending: 'ocolate', emoji: '🍫', pack: 'ch', blend: 'ch-', sentence: 'We share a piece of yummy chocolate.' },
+
+        // ===== 🔔 Final NG =====
+        { id: 'w_sing', word: 'sing', prefix: 'nggg', ending: 'si', emoji: '🎤', pack: 'ng', blend: '-ng', sentence: 'I love to sing my favourite song.' },
+        { id: 'w_ring', word: 'ring', prefix: 'nggg', ending: 'ri', emoji: '💍', pack: 'ng', blend: '-ng', sentence: 'Look at the sparkly gold ring.' },
+        { id: 'w_king', word: 'king', prefix: 'nggg', ending: 'ki', emoji: '👑', pack: 'ng', blend: '-ng', sentence: 'The kind king wears a crown.' },
+        { id: 'w_wing', word: 'wing', prefix: 'nggg', ending: 'wi', emoji: '🪽', pack: 'ng', blend: '-ng', sentence: 'The little bird flaps its wing.' },
+        { id: 'w_song', word: 'song', prefix: 'nggg', ending: 'so', emoji: '🎵', pack: 'ng', blend: '-ng', sentence: 'Let us dance to a happy song.' },
+        { id: 'w_long', word: 'long', prefix: 'nggg', ending: 'lo', emoji: '📏', pack: 'ng', blend: '-ng', sentence: 'The caterpillar is very long.' },
+        { id: 'w_bang', word: 'bang', prefix: 'nggg', ending: 'ba', emoji: '🥁', pack: 'ng', blend: '-ng', sentence: 'Bang the big drum nice and loud.' },
+
+        // ===== 🐝 Buzzy Z =====
+        { id: 'w_zoo',    word: 'zoo',    prefix: 'zzz', ending: 'oo',    emoji: '🦒', pack: 'z', blend: 'z-', sentence: 'We saw tall giraffes at the zoo.' },
+        { id: 'w_zebra',  word: 'zebra',  prefix: 'zzz', ending: 'ebra',  emoji: '🦓', pack: 'z', blend: 'z-', sentence: 'The striped zebra runs so fast.' },
+        { id: 'w_zip',    word: 'zip',    prefix: 'zzz', ending: 'ip',    emoji: '🤐', pack: 'z', blend: 'z-', sentence: 'Zip up your warm jacket.' },
+        { id: 'w_zero',   word: 'zero',   prefix: 'zzz', ending: 'ero',   emoji: '0️⃣', pack: 'z', blend: 'z-', sentence: 'Zero means none are left.' },
+        { id: 'w_zoom',   word: 'zoom',   prefix: 'zzz', ending: 'oom',   emoji: '🏎️', pack: 'z', blend: 'z-', sentence: 'Watch the race car zoom past.' },
+        { id: 'w_zigzag', word: 'zigzag', prefix: 'zzz', ending: 'igzag', emoji: '⚡', pack: 'z', blend: 'z-', sentence: 'Draw a funny zigzag line.' },
+
+        // ===== 🦁 Later Pack: R & R-Blends (~5–6 yrs) =====
+        { id: 'w_rabbit', word: 'rabbit', prefix: 'rrr', ending: 'abbit', emoji: '🐰', pack: 'r-sounds', blend: 'r-',  sentence: 'The soft rabbit hops in the grass.' },
+        { id: 'w_rain',   word: 'rain',   prefix: 'rrr', ending: 'ain',   emoji: '🌧️', pack: 'r-sounds', blend: 'r-',  sentence: 'Splash in puddles in the rain.' },
+        { id: 'w_red',    word: 'red',    prefix: 'rrr', ending: 'ed',    emoji: '❤️', pack: 'r-sounds', blend: 'r-',  sentence: 'That shiny apple is bright red.' },
+        { id: 'w_robot',  word: 'robot',  prefix: 'rrr', ending: 'obot',  emoji: '🤖', pack: 'r-sounds', blend: 'r-',  sentence: 'The silly robot walks like this.' },
+        { id: 'w_rocket', word: 'rocket', prefix: 'rrr', ending: 'ocket', emoji: '🚀', pack: 'r-sounds', blend: 'r-',  sentence: 'The rocket blasts up to the moon.' },
+        { id: 'w_train',  word: 'train',  prefix: 't-r', ending: 'ain',   emoji: '🚂', pack: 'r-sounds', blend: 'tr-', cueType: 'blend_join', sentence: 'The blue train rides on the track.' },
+        { id: 'w_tree',   word: 'tree',   prefix: 't-r', ending: 'ee',    emoji: '🌳', pack: 'r-sounds', blend: 'tr-', cueType: 'blend_join', sentence: 'A bird sits in the tall tree.' },
+        { id: 'w_frog',   word: 'frog',   prefix: 'f-r', ending: 'og',    emoji: '🐸', pack: 'r-sounds', blend: 'fr-', cueType: 'blend_join', sentence: 'The green frog jumps on a pad.' },
+
+        // ===== 👅 Later Pack: TH Sound (~6–7 yrs) =====
+        { id: 'w_thumb', word: 'thumb', prefix: 'thhh', ending: 'umb', emoji: '👍', pack: 'th-sounds', blend: 'th-', sentence: 'Give me a big thumbs up!' },
+        { id: 'w_three', word: 'three', prefix: 'thhh', ending: 'ree', emoji: '3️⃣', pack: 'th-sounds', blend: 'th-', sentence: 'I can count one, two, three.' },
+        { id: 'w_think', word: 'think', prefix: 'thhh', ending: 'ink', emoji: '💭', pack: 'th-sounds', blend: 'th-', sentence: 'Stop and think of a fun game.' },
+        { id: 'w_thank', word: 'thank', prefix: 'thhh', ending: 'ank', emoji: '🙏', pack: 'th-sounds', blend: 'th-', sentence: 'We say thank you to our friends.' },
+        { id: 'w_thorn', word: 'thorn', prefix: 'thhh', ending: 'orn', emoji: '🌹', pack: 'th-sounds', blend: 'th-', sentence: 'Careful, the rose has a tiny thorn.' },
+        { id: 'w_bath',  word: 'bath',  prefix: 'thhh', ending: 'ba',  emoji: '🛁', pack: 'th-sounds', blend: '-th', cueType: 'stretch_end', sentence: 'Blow big bubbles in the warm bath.' }
       ];
+
+      function getDefaultEnabledWordIds() {
+        return BUILTIN_WORDS.filter(w => PACK_BY_ID[w.pack]?.defaultOn).map(w => w.id);
+      }
+
+      function getWordCueMeta(wordObj) {
+        const pack = PACK_BY_ID[wordObj.pack] || {
+          id: 'custom', label: 'Custom', emoji: '⭐', cueType: 'stretch_start',
+          btnLabel: '⭐ Stretch!', mirrorTip: 'Watch your mouth in the mirror ⭐'
+        };
+        const cueType = wordObj.cueType || pack.cueType || 'stretch_start';
+        return {
+          pack,
+          cueType,
+          icon: pack.emoji,
+          btnLabel: cueType === 'blend_join' ? '🎈 Slide Together!' : (cueType === 'stretch_end' && pack.id === 'th-sounds' ? '👅 End "thhh!"' : pack.btnLabel),
+          mirrorTip: pack.mirrorTip
+        };
+      }
 
       const STICKER_CATALOG = [
         { id: 'st01', emoji: '🦄', name: 'Unicorn' },
@@ -2129,9 +2313,9 @@
       ];
 
       const CHEERS = [
-        'Awesome snake sound, {name}! 🐍🌟',
+        'Awesome sound, {name}! 🌟🎉',
         'Super stretching, {name}! 🎉',
-        'You nailed that "sss...", {name}! ⭐',
+        'You nailed that word, {name}! ⭐',
         'Woohoo! Brilliant talking, {name}! 🦄',
         'Way to go, {name}! So clear! 💚'
       ];
@@ -2172,7 +2356,7 @@
           id: 'child_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           name: name.trim() || 'Tali',
           emoji: emoji || '🦄',
-          enabledWordIds: BUILTIN_WORDS.map(w => w.id),
+          enabledWordIds: getDefaultEnabledWordIds(),
           customWords: [],
           dailyPlans: {
             [today]: defaultDaily
@@ -2187,6 +2371,7 @@
         const tali = createChildProfile('Tali', '🦄');
         return {
           version: 1,
+          multiSoundMigrated: true,
           updatedAt: Date.now(),
           activeChildId: tali.id,
           children: [tali],
@@ -2243,6 +2428,16 @@
           }, parsed.settings || {});
           if (!parsed.children.some(c => c.id === parsed.activeChildId)) {
             parsed.activeChildId = parsed.children[0].id;
+          }
+          // One-time non-destructive migration: unlock new Tier 1 sound packs for existing profiles
+          if (!parsed.multiSoundMigrated) {
+            const newTier1Ids = BUILTIN_WORDS.filter(w => w.pack !== 's-blends' && PACK_BY_ID[w.pack]?.defaultOn).map(w => w.id);
+            parsed.children.forEach(c => {
+              const set = new Set(c.enabledWordIds || []);
+              newTier1Ids.forEach(id => set.add(id));
+              c.enabledWordIds = Array.from(set);
+            });
+            parsed.multiSoundMigrated = true;
           }
           return parsed;
         } catch (e) {
@@ -2362,12 +2557,13 @@
         });
 
         const picked = [];
-        const usedBlends = new Set();
+        const usedGroups = new Set();
         for (const item of scored) {
           if (picked.length >= 5) break;
-          if (!usedBlends.has(item.w.blend)) {
+          const grp = item.w.pack || item.w.blend;
+          if (!usedGroups.has(grp)) {
             picked.push(item.w.id);
-            usedBlends.add(item.w.blend);
+            usedGroups.add(grp);
           }
         }
         for (const item of scored) {
@@ -2381,7 +2577,7 @@
         activeWordIndex = 0;
         saveState();
         renderAll();
-        if (notify) showToast('🎲 Picked 5 fresh S-blend words!');
+        if (notify) showToast('🎲 Picked 5 fresh words!');
       }
 
       function getSessionRecord(child, dateKey, sessionName) {
@@ -2505,9 +2701,10 @@
         playTone(1046.5, 0.3, 'triangle', 0.11, 0.3);
       }
 
-      function playSnakeHiss(durationSec = 0.95) {
+      function playFricativeSynth(kind = 's', durationSec = 0.9) {
         const ctx = getAudioCtx();
         if (!ctx) return;
+        const now = ctx.currentTime;
         const sampleRate = ctx.sampleRate;
         const length = Math.floor(sampleRate * durationSec);
         const buffer = ctx.createBuffer(1, length, sampleRate);
@@ -2519,20 +2716,39 @@
         const source = ctx.createBufferSource();
         source.buffer = buffer;
 
-        const bandpass = ctx.createBiquadFilter();
-        bandpass.type = 'bandpass';
-        bandpass.frequency.setValueAtTime(6200, ctx.currentTime);
-        bandpass.Q.setValueAtTime(2.6, ctx.currentTime);
-
         const highpass = ctx.createBiquadFilter();
         highpass.type = 'highpass';
-        highpass.frequency.setValueAtTime(3800, ctx.currentTime);
+        const bandpass = ctx.createBiquadFilter();
+        bandpass.type = 'bandpass';
+
+        let peakGain = 0.11;
+        if (kind === 'sh') {
+          highpass.frequency.setValueAtTime(1600, now);
+          bandpass.frequency.setValueAtTime(2450, now);
+          bandpass.Q.setValueAtTime(1.8, now);
+          peakGain = 0.13;
+        } else if (kind === 'th') {
+          highpass.frequency.setValueAtTime(2400, now);
+          bandpass.frequency.setValueAtTime(4200, now);
+          bandpass.Q.setValueAtTime(1.0, now);
+          peakGain = 0.075;
+        } else if (kind === 'ch') {
+          highpass.frequency.setValueAtTime(2000, now);
+          bandpass.frequency.setValueAtTime(3200, now);
+          bandpass.Q.setValueAtTime(1.9, now);
+          peakGain = 0.14;
+        } else {
+          // 's' or 'z'
+          highpass.frequency.setValueAtTime(3800, now);
+          bandpass.frequency.setValueAtTime(6200, now);
+          bandpass.Q.setValueAtTime(2.6, now);
+          peakGain = kind === 'z' ? 0.08 : 0.11;
+        }
 
         const gain = ctx.createGain();
-        const now = ctx.currentTime;
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.11, now + 0.08);
-        gain.gain.setValueAtTime(0.11, now + Math.max(0.12, durationSec - 0.14));
+        gain.gain.linearRampToValueAtTime(peakGain, now + 0.05);
+        gain.gain.setValueAtTime(peakGain, now + Math.max(0.08, durationSec - 0.12));
         gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
         source.connect(highpass);
@@ -2542,6 +2758,26 @@
 
         source.start(now);
         source.stop(now + durationSec + 0.02);
+
+        // Add gentle vocal cord buzz for /z/
+        if (kind === 'z') {
+          const osc = ctx.createOscillator();
+          const oscFilter = ctx.createBiquadFilter();
+          const oscGain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(148, now);
+          oscFilter.type = 'lowpass';
+          oscFilter.frequency.setValueAtTime(420, now);
+          oscGain.gain.setValueAtTime(0.0001, now);
+          oscGain.gain.linearRampToValueAtTime(0.055, now + 0.06);
+          oscGain.gain.setValueAtTime(0.055, now + Math.max(0.1, durationSec - 0.14));
+          oscGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+          osc.connect(oscFilter);
+          oscFilter.connect(oscGain);
+          oscGain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + durationSec + 0.02);
+        }
       }
 
       // ===== Web Speech API =====
@@ -2602,17 +2838,26 @@
         clearTimeout(stretchSpeakTimer);
         window.speechSynthesis.cancel();
 
-        const hissDur = 0.95;
-        playSnakeHiss(hissDur);
+        const packId = wordObj.pack || 's-blends';
+        const cueType = getWordCueMeta(wordObj).cueType;
+        const synthMap = { 's-blends': 's', 'sh': 'sh', 'z': 'z', 'ch': 'ch', 'th-sounds': 'th' };
+        const synthKind = cueType === 'stretch_end' ? null : synthMap[packId];
 
-        stretchSpeakTimer = setTimeout(() => {
-          const voice = getSelectedVoice();
-          const u = new SpeechSynthesisUtterance(wordObj.word);
-          if (voice) u.voice = voice;
-          u.rate = Math.max(0.75, (state.settings.speechRate || 0.88) - 0.04);
-          u.pitch = 1.04;
-          window.speechSynthesis.speak(u);
-        }, Math.round((hissDur - 0.12) * 1000));
+        if (synthKind) {
+          const dur = synthKind === 'ch' ? 0.18 : 0.9;
+          playFricativeSynth(synthKind, dur);
+          stretchSpeakTimer = setTimeout(() => {
+            const voice = getSelectedVoice();
+            const u = new SpeechSynthesisUtterance(wordObj.word);
+            if (voice) u.voice = voice;
+            u.rate = Math.max(0.75, (state.settings.speechRate || 0.88) - 0.04);
+            u.pitch = 1.04;
+            window.speechSynthesis.speak(u);
+          }, Math.round((dur - 0.08) * 1000));
+        } else {
+          // For /l/-blends, final /ng/, /r/, or custom words, speak slowly & clearly
+          speakText(wordObj.word, Math.max(0.72, (state.settings.speechRate || 0.88) - 0.1));
+        }
       }
 
       // ===== Confetti =====
@@ -2750,22 +2995,39 @@
         }
       }
 
-      // ===== Stretch the Snake Animation & Rep Completion =====
+      // ===== Multi-Sound Cue Animation & Rep Completion =====
+      function getIdleCueHint(wordObj) {
+        if (!wordObj) return 'Tap the big button to practise!';
+        const meta = getWordCueMeta(wordObj);
+        if (meta.cueType === 'burst') return `Tap for a quick pop "${wordObj.prefix}" ${meta.icon}`;
+        if (meta.cueType === 'buzz') return `Tap and feel your throat buzz "${wordObj.prefix}..." ${meta.icon}`;
+        if (meta.cueType === 'stretch_end') return `Say "${wordObj.ending}" then ring "...${wordObj.prefix}" ${meta.icon}`;
+        if (meta.cueType === 'blend_join') return `Slide "${wordObj.prefix}" smoothly together ${meta.icon}`;
+        return `Tap and hold "${wordObj.prefix}..." ${meta.icon}`;
+      }
+
       function resetSnakeBarUI() {
         cancelAnimationFrame(stretchAnimFrame);
         isStretching = false;
-        document.getElementById('sssPill').classList.remove('stretching');
-        document.getElementById('endingPill').classList.remove('go-now');
+        const child = getActiveChild();
+        const planIds = getTodayPlanIds(child);
+        const w = getWordById(child, planIds[activeWordIndex]);
+        const hint = getIdleCueHint(w);
+
+        const sssEl = document.getElementById('sssPill');
+        const endEl = document.getElementById('endingPill');
+        sssEl.classList.remove('stretching', 'buzzing', 'bursting');
+        endEl.classList.remove('go-now');
         document.getElementById('snakeFill').style.width = '0%';
         document.getElementById('snakeRunner').style.left = '14px';
-        document.getElementById('snakeStatusText').textContent = 'Tap Stretch and hold sss...';
+        document.getElementById('snakeStatusText').textContent = hint;
         document.getElementById('snakeStatusText').classList.remove('finish');
 
-        document.getElementById('hudSssPill').classList.remove('stretching');
+        document.getElementById('hudSssPill').classList.remove('stretching', 'buzzing', 'bursting');
         document.getElementById('hudEndPill').classList.remove('go-now');
         document.getElementById('hudSnakeFill').style.width = '0%';
         document.getElementById('hudSnakeRunner').style.left = '14px';
-        document.getElementById('hudSnakeStatus').textContent = 'Tap Stretch to glide the snake!';
+        document.getElementById('hudSnakeStatus').textContent = hint;
       }
 
       function runStretchCue() {
@@ -2788,17 +3050,26 @@
         isStretching = true;
         playTickSfx();
 
-        const durationMs = Math.round((state.settings.stretchSec || 1.5) * 1000);
+        const meta = getWordCueMeta(wordObj);
+        const baseMs = Math.round((state.settings.stretchSec || 1.5) * 1000);
+        const durationMs = meta.cueType === 'burst' ? 480 : meta.cueType === 'blend_join' ? Math.round(baseMs * 0.85) : baseMs;
         const startTime = performance.now();
 
-        document.getElementById('sssPill').classList.add('stretching');
+        const activeCls = meta.cueType === 'buzz' ? 'buzzing' : meta.cueType === 'burst' ? 'bursting' : 'stretching';
+        let activeMsg = `Hold "${wordObj.prefix}..." ${meta.icon}`;
+        if (meta.cueType === 'burst') activeMsg = `POP "${wordObj.prefix}"! ${meta.icon}`;
+        else if (meta.cueType === 'buzz') activeMsg = `Buzz your throat: "${wordObj.prefix}..." ${meta.icon}`;
+        else if (meta.cueType === 'stretch_end') activeMsg = `Say "${wordObj.ending}" → ring "...${wordObj.prefix}" ${meta.icon}`;
+        else if (meta.cueType === 'blend_join') activeMsg = `Slide "${wordObj.prefix}" into "${wordObj.ending}" ${meta.icon}`;
+
+        document.getElementById('sssPill').classList.add(activeCls);
         document.getElementById('endingPill').classList.remove('go-now');
-        document.getElementById('snakeStatusText').textContent = 'Hold sssssssss... 🐍';
+        document.getElementById('snakeStatusText').textContent = activeMsg;
         document.getElementById('snakeStatusText').classList.remove('finish');
 
-        document.getElementById('hudSssPill').classList.add('stretching');
+        document.getElementById('hudSssPill').classList.add(activeCls);
         document.getElementById('hudEndPill').classList.remove('go-now');
-        document.getElementById('hudSnakeStatus').textContent = 'Hold sssssssss... 🐍';
+        document.getElementById('hudSnakeStatus').textContent = activeMsg;
 
         function step(now) {
           const pct = Math.min(1, (now - startTime) / durationMs);
@@ -2812,14 +3083,19 @@
             stretchAnimFrame = requestAnimationFrame(step);
           } else {
             isStretching = false;
-            document.getElementById('sssPill').classList.remove('stretching');
+            document.getElementById('sssPill').classList.remove(activeCls);
             document.getElementById('endingPill').classList.add('go-now');
-            document.getElementById('snakeStatusText').textContent = `NOW SAY "...${wordObj.ending}"! (${wordObj.word}!) 🎉`;
+
+            const doneMsg = meta.cueType === 'stretch_end'
+              ? `Great "${wordObj.word}"! ${meta.icon} 🎉`
+              : `NOW SAY "...${wordObj.ending}"! (${wordObj.word}!) 🎉`;
+
+            document.getElementById('snakeStatusText').textContent = doneMsg;
             document.getElementById('snakeStatusText').classList.add('finish');
 
-            document.getElementById('hudSssPill').classList.remove('stretching');
+            document.getElementById('hudSssPill').classList.remove(activeCls);
             document.getElementById('hudEndPill').classList.add('go-now');
-            document.getElementById('hudSnakeStatus').textContent = `NOW SAY "...${wordObj.ending}"! 🎉`;
+            document.getElementById('hudSnakeStatus').textContent = doneMsg;
 
             playFinishStretchSfx();
             incrementRepForActiveWord();
@@ -2972,7 +3248,7 @@
                     <span>${escapeHtml(w.word)}</span>
                     ${consec >= 3 ? `<span class="streak-warn-badge">⚠️ ${consec}d</span>` : ''}
                   </div>
-                  <div class="wli-split">${escapeHtml(w.prefix)}... + ${escapeHtml(w.ending)} • ${reps}/${goal}</div>
+                  <div class="wli-split">${getWordCueMeta(w).cueType === 'stretch_end' ? `${escapeHtml(w.ending)} + ...${escapeHtml(w.prefix)}` : `${escapeHtml(w.prefix)} + ${escapeHtml(w.ending)}`} • ${reps}/${goal}</div>
                 </div>
               </div>
               <div class="wli-right">
@@ -3009,22 +3285,34 @@
         const isWordDone = reps >= goal;
         const isLast = activeWordIndex >= planIds.length - 1;
         const sentence = getWordSentence(w);
+        const meta = getWordCueMeta(w);
+        const isEndTarget = meta.cueType === 'stretch_end';
+        const pillSuffix = (meta.cueType === 'burst' || meta.cueType === 'blend_join') ? '' : '...';
+        const cueDisplay = isEndTarget ? `...${w.prefix}` : `${w.prefix}${pillSuffix}`;
 
         document.getElementById('wordCounterPill').textContent =
-          `${activeWordIndex + 1} / ${planIds.length} • ${w.blend}`;
+          `${activeWordIndex + 1} / ${planIds.length} • ${meta.icon} ${w.blend || meta.pack.label}`;
         document.getElementById('heroEmojiRing').textContent = w.emoji;
-        document.getElementById('sssText').textContent = w.prefix + '...';
-        document.getElementById('endingPill').textContent = w.ending;
 
-        // Swap Snake Cue <-> Bonus Sentence so card height stays compact and never scrolls
+        document.getElementById('soundSplitRow').classList.toggle('end-target', isEndTarget);
+        document.getElementById('sssPill').innerHTML = `${meta.icon} <span id="sssText">${escapeHtml(cueDisplay)}</span>`;
+        document.getElementById('endingPill').textContent = w.ending;
+        document.getElementById('snakeRunner').textContent = meta.icon;
+        document.getElementById('desktopCamTip').textContent = meta.mirrorTip;
+
+        if (!isStretching && !document.getElementById('endingPill').classList.contains('go-now')) {
+          document.getElementById('snakeStatusText').textContent = getIdleCueHint(w);
+        }
+
+        // Swap Cue <-> Bonus Sentence so card height stays compact and never scrolls
         document.getElementById('snakeCueBox').style.display = isWordDone ? 'none' : 'flex';
         const sentenceBox = document.getElementById('sentenceBox');
         sentenceBox.classList.toggle('visible', isWordDone);
         document.getElementById('sentenceText').innerHTML = highlightWordInSentence(sentence, w.word);
 
-        // Big center button adapts cleanly
+        // Big center button adapts cleanly to the sound pack
         const bigBtn = document.getElementById('btnStretchRun');
-        bigBtn.textContent = isWordDone ? '🔊 Hear Sentence' : '🐍 Stretch!';
+        bigBtn.textContent = isWordDone ? '🔊 Hear Sentence' : meta.btnLabel;
 
         // Next icon button
         document.getElementById('btnNextWord').textContent = isLast ? '✓' : '→';
@@ -3047,9 +3335,11 @@
         // Mobile Camera HUD Sync
         document.getElementById('hudEmoji').textContent = w.emoji;
         document.getElementById('hudWordTitle').textContent = w.word;
-        document.getElementById('hudWordSub').textContent = `${activeWordIndex + 1} / ${planIds.length}`;
-        document.getElementById('hudSssPill').textContent = `🐍 ${w.prefix}...`;
+        document.getElementById('hudWordSub').textContent = `${activeWordIndex + 1} / ${planIds.length} • ${meta.icon}`;
+        document.getElementById('hudSplitRow').classList.toggle('end-target', isEndTarget);
+        document.getElementById('hudSssPill').textContent = `${meta.icon} ${cueDisplay}`;
         document.getElementById('hudEndPill').textContent = w.ending;
+        document.getElementById('hudSnakeRunner').textContent = meta.icon;
         document.getElementById('hudRepsRow').innerHTML = Array.from({ length: goal }, (_, i) => {
           const filled = i < reps;
           return `<div class="hud-rep-dot ${filled ? 'filled' : ''}">${filled ? '★' : i + 1}</div>`;
@@ -3059,7 +3349,7 @@
         const hudSentenceBar = document.getElementById('hudSentenceBar');
         hudSentenceBar.classList.toggle('visible', isWordDone);
         document.getElementById('hudSentenceText').textContent = `📖 "${sentence}"`;
-        document.getElementById('hudStretchBtn').textContent = isWordDone ? '🔊 Sentence' : '🐍 Stretch!';
+        document.getElementById('hudStretchBtn').textContent = isWordDone ? '🔊 Sentence' : meta.btnLabel;
         document.getElementById('hudNextDoneBtn').textContent = isLast ? '✓' : '→';
       }
 
@@ -3077,9 +3367,12 @@
 
         document.getElementById('planSelectedCount').textContent = `Selected: ${planIds.length} / 5`;
 
+        const packFilterOpts = [{ id: 'All', label: 'All Sounds' }, ...SOUND_PACKS.map(p => ({ id: p.id, label: `${p.emoji} ${p.label}` }))];
+        if (pool.some(w => !PACK_BY_ID[w.pack])) packFilterOpts.push({ id: 'custom', label: '⭐ Custom' });
+
         const filterEl = document.getElementById('planBlendFilters');
-        filterEl.innerHTML = BLEND_GROUPS.map(g => `
-          <button class="filter-pill ${planFilterBlend === g ? 'active' : ''}" data-plan-blend="${g}" type="button">${g}</button>
+        filterEl.innerHTML = packFilterOpts.map(opt => `
+          <button class="filter-pill ${planFilterBlend === opt.id ? 'active' : ''}" data-plan-blend="${opt.id}" type="button">${opt.label}</button>
         `).join('');
         filterEl.querySelectorAll('[data-plan-blend]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -3088,7 +3381,7 @@
           });
         });
 
-        const filtered = planFilterBlend === 'All' ? pool : pool.filter(w => w.blend === planFilterBlend);
+        const filtered = planFilterBlend === 'All' ? pool : pool.filter(w => (w.pack || 'custom') === planFilterBlend);
         const grid = document.getElementById('planWordGrid');
         grid.innerHTML = filtered.map(w => {
           const isSelected = planIds.includes(w.id);
@@ -3155,9 +3448,55 @@
           });
         });
 
+        // Render one-tap Sound Pack toggle cards
+        const packGrid = document.getElementById('soundPackToggleGrid');
+        packGrid.innerHTML = SOUND_PACKS.map(p => {
+          const packWords = allWords.filter(w => w.pack === p.id);
+          const onCount = packWords.filter(w => enabledSet.has(w.id)).length;
+          const isOn = onCount > 0;
+          return `
+            <button class="pack-card ${isOn ? 'on' : ''}" data-toggle-pack="${p.id}" type="button">
+              <div class="pack-card-top">
+                <span>${p.emoji} ${p.label}</span>
+                <span>${isOn ? '✓' : '+'}</span>
+              </div>
+              <div class="pack-card-sub">
+                <span>${onCount}/${packWords.length} on</span>
+                <span class="tier-badge ${p.tier === 1 ? 'focus' : ''}">${p.tier === 1 ? 'Focus' : 'Later'}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        packGrid.querySelectorAll('[data-toggle-pack]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const packId = btn.dataset.togglePack;
+            const packWordIds = allWords.filter(w => w.pack === packId).map(w => w.id);
+            const set = new Set(child.enabledWordIds || []);
+            const anyOn = packWordIds.some(id => set.has(id));
+            if (anyOn) {
+              const remaining = Array.from(set).filter(id => !packWordIds.includes(id));
+              if (remaining.length === 0) {
+                showToast('Keep at least one sound pack active!');
+                return;
+              }
+              child.enabledWordIds = remaining;
+            } else {
+              packWordIds.forEach(id => set.add(id));
+              child.enabledWordIds = Array.from(set);
+            }
+            saveState();
+            renderWordsModal();
+            renderAll();
+          });
+        });
+
+        const packFilterOpts = [{ id: 'All', label: 'All' }, ...SOUND_PACKS.map(p => ({ id: p.id, label: `${p.emoji} ${p.label}` }))];
+        if (allWords.some(w => !PACK_BY_ID[w.pack])) packFilterOpts.push({ id: 'custom', label: '⭐ Custom' });
+
         const filterEl = document.getElementById('wordsBlendFilters');
-        filterEl.innerHTML = BLEND_GROUPS.map(g => `
-          <button class="filter-pill ${wordsFilterBlend === g ? 'active' : ''}" data-words-blend="${g}" type="button">${g}</button>
+        filterEl.innerHTML = packFilterOpts.map(opt => `
+          <button class="filter-pill ${wordsFilterBlend === opt.id ? 'active' : ''}" data-words-blend="${opt.id}" type="button">${opt.label}</button>
         `).join('');
         filterEl.querySelectorAll('[data-words-blend]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -3166,7 +3505,7 @@
           });
         });
 
-        const filtered = wordsFilterBlend === 'All' ? allWords : allWords.filter(w => w.blend === wordsFilterBlend);
+        const filtered = wordsFilterBlend === 'All' ? allWords : allWords.filter(w => (w.pack || 'custom') === wordsFilterBlend);
         const grid = document.getElementById('wordsManagerGrid');
         grid.innerHTML = filtered.map(w => {
           const enabled = enabledSet.has(w.id);
@@ -3816,28 +4155,41 @@
 
         // Add Custom Word Form
         const cwWordInput = document.getElementById('cwWord');
+        const cwPackSelect = document.getElementById('cwPack');
+        const cwPrefixInput = document.getElementById('cwPrefix');
         const cwEndingInput = document.getElementById('cwEnding');
-        cwWordInput.addEventListener('input', () => {
+
+        function autoSplitCustomWord() {
           const val = cwWordInput.value.trim().toLowerCase();
-          if (val.startsWith('s') && val.length > 1) {
-            cwEndingInput.value = val.slice(1);
-          }
-        });
+          const pack = cwPackSelect.value;
+          if (!val) return;
+          if (pack === 'sh' && val.startsWith('sh')) { cwPrefixInput.value = 'shhh'; cwEndingInput.value = val.slice(2); }
+          else if (pack === 'ch' && val.startsWith('ch')) { cwPrefixInput.value = 'ch!'; cwEndingInput.value = val.slice(2); }
+          else if (pack === 'th-sounds' && val.startsWith('th')) { cwPrefixInput.value = 'thhh'; cwEndingInput.value = val.slice(2); }
+          else if (pack === 'ng' && val.endsWith('ng')) { cwPrefixInput.value = 'nggg'; cwEndingInput.value = val.slice(0, -2); }
+          else if (pack === 'z' && val.startsWith('z')) { cwPrefixInput.value = 'zzz'; cwEndingInput.value = val.slice(1); }
+          else if (pack === 'r-sounds' && val.startsWith('r')) { cwPrefixInput.value = 'rrr'; cwEndingInput.value = val.slice(1); }
+          else if (pack === 's-blends' && val.startsWith('s')) { cwPrefixInput.value = 'sss'; cwEndingInput.value = val.slice(1); }
+          else if (val.length > 1) { cwPrefixInput.value = val[0] + val[0] + val[0]; cwEndingInput.value = val.slice(1); }
+        }
+        cwWordInput.addEventListener('input', autoSplitCustomWord);
+        cwPackSelect.addEventListener('change', autoSplitCustomWord);
 
         document.getElementById('addCustomWordForm').addEventListener('submit', e => {
           e.preventDefault();
           const word = cwWordInput.value.trim().toLowerCase();
-          const prefix = document.getElementById('cwPrefix').value.trim() || 'sss';
-          const ending = cwEndingInput.value.trim().toLowerCase() || (word.startsWith('s') ? word.slice(1) : word);
+          const pack = cwPackSelect.value;
+          const prefix = cwPrefixInput.value.trim() || 'sss';
+          const ending = cwEndingInput.value.trim().toLowerCase() || (word.length > 1 ? word.slice(1) : word);
           const emoji = document.getElementById('cwEmoji').value.trim() || '⭐';
-          const blend = document.getElementById('cwBlend').value;
+          const blend = PACK_BY_ID[pack]?.label || 'Custom';
           const sentence = document.getElementById('cwSentence').value.trim() || `I can say ${word} nice and clear!`;
           if (!word) return;
 
           const child = getActiveChild();
           const newWord = {
             id: 'cw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-            word, prefix, ending, emoji, blend, sentence
+            word, prefix, ending, emoji, pack, blend, sentence
           };
           child.customWords.push(newWord);
           child.enabledWordIds.push(newWord.id);
@@ -3882,7 +4234,7 @@
           saveState();
         });
         document.getElementById('btnTestVoice').addEventListener('click', () => {
-          speakStretchedWord({ word: 'snail', prefix: 'sss', ending: 'nail' });
+          speakStretchedWord({ word: 'snail', prefix: 'sss', ending: 'nail', pack: 's-blends' });
         });
 
         // Add Child Profile Form
